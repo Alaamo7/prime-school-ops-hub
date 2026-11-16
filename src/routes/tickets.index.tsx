@@ -57,7 +57,6 @@ function TicketsPage() {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const text = (v: (tk: Ticket) => string) => v;
     const sortValue: Record<SortKey, (tk: Ticket) => string | number> = {
       id: (tk) => Number(tk.id.replace(/\D/g, "")),
       subject: (tk) => tk.subject.toLowerCase(),
@@ -67,7 +66,7 @@ function TicketsPage() {
       category: (tk) => l(lookup.category(tk.categoryId)!.name),
       priority: (tk) => PRIORITY_RANK[tk.priority],
       status: (tk) => STATUS_RANK[tk.status],
-      assignee: text((tk) => lookup.user(tk.assigneeId)?.name ?? "~"),
+      assignee: (tk) => lookup.user(tk.assigneeId)?.name ?? "\uffff",
       created: (tk) => tk.createdAt,
     };
     const get = sortValue[sortKey];
