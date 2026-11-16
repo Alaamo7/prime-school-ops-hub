@@ -86,11 +86,11 @@ export function AppSidebar() {
                 {group.items.map((item) => {
                   const active = pathname === item.to;
                   return (
+                    <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
-                      key={item.to}
                       asChild
                       isActive={active}
-                      tooltip={t.nav[item.label]}
+                      tooltip={{ children: t.nav[item.label], side: dir === "rtl" ? "left" : "right" }}
                       className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:[&>svg]:text-sidebar-primary"
                     >
                       <Link
@@ -102,6 +102,7 @@ export function AppSidebar() {
                         <span>{t.nav[item.label]}</span>
                       </Link>
                     </SidebarMenuButton>
+                    </SidebarMenuItem>
                   );
                 })}
               </SidebarMenu>
