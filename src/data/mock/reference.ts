@@ -9,7 +9,7 @@ import type {
 
 export const SCHOOL: School = {
   id: "sch-001",
-  name: { en: "Horizon International School", ar: "مدرسة الأفق الدولية" },
+  name: { en: "Prime International School", ar: "مدرسة برايم الدولية" },
   timeZone: "Africa/Cairo",
 };
 
