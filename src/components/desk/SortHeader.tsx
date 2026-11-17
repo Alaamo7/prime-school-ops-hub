@@ -19,7 +19,7 @@ export function SortHeader<K extends string>({
   sortKey: K;
   sortDir: SortDir;
   onSort: (k: K) => void;
-  className?: string;
+  className?: string | undefined;
 }) {
   const { t } = useI18n();
   const active = sortKey === column;
