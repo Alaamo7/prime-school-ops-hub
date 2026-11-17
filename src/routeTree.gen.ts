@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssetsRouteImport } from './routes/assets'
 import { Route as KnowledgeBaseRouteImport } from './routes/knowledge-base'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as TicketsIndexRouteImport } from './routes/tickets.index'
 import { Route as TicketsNewRouteImport } from './routes/tickets.new'
@@ -29,6 +31,16 @@ const AssetsRoute = AssetsRouteImport.update({
 const KnowledgeBaseRoute = KnowledgeBaseRouteImport.update({
   id: '/knowledge-base',
   path: '/knowledge-base',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsersRoute = UsersRouteImport.update({
@@ -51,6 +63,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assets': typeof AssetsRoute
   '/knowledge-base': typeof KnowledgeBaseRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
   '/users': typeof UsersRoute
   '/tickets/new': typeof TicketsNewRoute
   '/tickets/': typeof TicketsIndexRoute
@@ -59,6 +73,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assets': typeof AssetsRoute
   '/knowledge-base': typeof KnowledgeBaseRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
   '/users': typeof UsersRoute
   '/tickets/new': typeof TicketsNewRoute
   '/tickets': typeof TicketsIndexRoute
@@ -68,6 +84,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/assets': typeof AssetsRoute
   '/knowledge-base': typeof KnowledgeBaseRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
   '/users': typeof UsersRoute
   '/tickets/new': typeof TicketsNewRoute
   '/tickets/': typeof TicketsIndexRoute
@@ -78,17 +96,28 @@ export interface FileRouteTypes {
     | '/'
     | '/assets'
     | '/knowledge-base'
+    | '/reports'
+    | '/settings'
     | '/users'
     | '/tickets/new'
     | '/tickets/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/assets' | '/knowledge-base' | '/users' | '/tickets/new' | '/tickets'
+    | '/'
+    | '/assets'
+    | '/knowledge-base'
+    | '/reports'
+    | '/settings'
+    | '/users'
+    | '/tickets/new'
+    | '/tickets'
   id:
     | '__root__'
     | '/'
     | '/assets'
     | '/knowledge-base'
+    | '/reports'
+    | '/settings'
     | '/users'
     | '/tickets/new'
     | '/tickets/'
@@ -98,6 +127,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssetsRoute: typeof AssetsRoute
   KnowledgeBaseRoute: typeof KnowledgeBaseRoute
+  ReportsRoute: typeof ReportsRoute
+  SettingsRoute: typeof SettingsRoute
   UsersRoute: typeof UsersRoute
   TicketsNewRoute: typeof TicketsNewRoute
   TicketsIndexRoute: typeof TicketsIndexRoute
@@ -124,6 +155,20 @@ declare module '@tanstack/react-router' {
       path: '/knowledge-base'
       fullPath: '/knowledge-base'
       preLoaderRoute: typeof KnowledgeBaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/users': {
@@ -154,6 +199,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssetsRoute: AssetsRoute,
   KnowledgeBaseRoute: KnowledgeBaseRoute,
+  ReportsRoute: ReportsRoute,
+  SettingsRoute: SettingsRoute,
   UsersRoute: UsersRoute,
   TicketsNewRoute: TicketsNewRoute,
   TicketsIndexRoute: TicketsIndexRoute,
