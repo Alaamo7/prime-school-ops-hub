@@ -37,7 +37,7 @@ export function StatusDonut({ tickets }: { tickets: Ticket[] }) {
         <ChartContainer config={config} className="aspect-square w-44">
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent nameKey="key" hideLabel />} />
-            <Pie data={data} dataKey="value" nameKey="key" innerRadius={52} outerRadius={80} strokeWidth={2} stroke="var(--card)">
+            <Pie isAnimationActive={false} data={data} dataKey="value" nameKey="key" innerRadius={52} outerRadius={80} strokeWidth={2} stroke="var(--card)">
               {data.map((d) => (
                 <Cell key={d.key} fill={d.fill} />
               ))}

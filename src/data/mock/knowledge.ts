@@ -40,11 +40,11 @@ export const KB_ARTICLES: KbArticle[] = [
     categoryId: "network",
     title: { en: "Connect to the staff Wi-Fi", ar: "الاتصال بشبكة الواي فاي للموظفين" },
     summary: {
-      en: "Join HIS-Staff on laptops, phones and tablets.",
-      ar: "الانضمام إلى شبكة HIS-Staff من الحاسب والهاتف والجهاز اللوحي.",
+      en: "Join PIS-Staff on laptops, phones and tablets.",
+      ar: "الانضمام إلى شبكة PIS-Staff من الحاسب والهاتف والجهاز اللوحي.",
     },
     steps: [
-      { en: "Select the HIS-Staff network.", ar: "اختر شبكة HIS-Staff." },
+      { en: "Select the PIS-Staff network.", ar: "اختر شبكة PIS-Staff." },
       { en: "Sign in with your school email and password.", ar: "سجّل الدخول ببريدك المدرسي وكلمة المرور." },
       { en: "Accept the school certificate when prompted.", ar: "وافق على شهادة المدرسة عند ظهورها." },
     ],
@@ -61,7 +61,7 @@ export const KB_ARTICLES: KbArticle[] = [
     },
     steps: [
       { en: "Open Settings › Printers & scanners.", ar: "افتح الإعدادات › الطابعات والماسحات." },
-      { en: "Choose Add device and select HIS-FollowMe.", ar: "اختر «إضافة جهاز» ثم HIS-FollowMe." },
+      { en: "Choose Add device and select PIS-FollowMe.", ar: "اختر «إضافة جهاز» ثم PIS-FollowMe." },
       { en: "Release jobs at any printer with your staff card.", ar: "استلم المطبوعات من أي طابعة ببطاقة الموظف." },
     ],
     updatedAt: "2026-10-11T09:00:00.000Z",

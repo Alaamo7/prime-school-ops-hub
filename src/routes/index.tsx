@@ -80,7 +80,7 @@ function Dashboard() {
               <TableRow className="hover:bg-transparent">
                 <TableHead>{t.tickets.columns.id}</TableHead>
                 <TableHead>{t.tickets.columns.subject}</TableHead>
-                <TableHead className="hidden md:table-cell">{t.tickets.columns.department}</TableHead>
+                <TableHead className="hidden 2xl:table-cell">{t.tickets.columns.department}</TableHead>
                 <TableHead>{t.tickets.columns.priority}</TableHead>
                 <TableHead>{t.tickets.columns.status}</TableHead>
                 <TableHead className="hidden sm:table-cell">{t.tickets.columns.created}</TableHead>
@@ -90,11 +90,11 @@ function Dashboard() {
               {recent.map((tk) => (
                 <TableRow key={tk.id}>
                   <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">{tk.id}</TableCell>
-                  <TableCell className="max-w-[16rem]">
+                  <TableCell className="max-w-[14rem]">
                     <p className="truncate font-medium">{tk.subject}</p>
                     <p className="truncate text-xs text-muted-foreground">{lookup.user(tk.requesterId)?.name}</p>
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">
+                  <TableCell className="hidden text-muted-foreground 2xl:table-cell">
                     {l(lookup.department(tk.departmentId)!.name)}
                   </TableCell>
                   <TableCell>
