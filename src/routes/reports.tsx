@@ -106,8 +106,8 @@ function ReportsPage() {
               <YAxis tickLine={false} axisLine={false} width={32} orientation={rtl ? "right" : "left"} />
               <ChartTooltip content={<ChartTooltipContent />} />
               <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="created" fill="var(--color-created)" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="resolved" fill="var(--color-resolved)" radius={[3, 3, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="created" fill="var(--color-created)" radius={[3, 3, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="resolved" fill="var(--color-resolved)" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ChartContainer>
         </Panel>
@@ -124,10 +124,10 @@ function ReportsPage() {
                 axisLine={false}
                 width={150}
                 orientation={rtl ? "right" : "left"}
-                tick={{ textAnchor: rtl ? "start" : "end" }}
+                tick={{ textAnchor: "end" }}
               />
               <ChartTooltip content={<ChartTooltipContent hideLabel={false} />} />
-              <Bar dataKey="count" fill="var(--color-count)" radius={3} />
+              <Bar isAnimationActive={false} dataKey="count" fill="var(--color-count)" radius={3} />
             </BarChart>
           </ChartContainer>
         </Panel>
