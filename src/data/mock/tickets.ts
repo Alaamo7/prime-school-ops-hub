@@ -1,10 +1,16 @@
 import type { Activity, Ticket, TicketPriority, TicketStatus } from "@/types/desk";
 import { computeDueAt } from "@/lib/ticket-rules";
 
-/** Sample timestamps are relative to the current hour so the data always looks recent. */
+/**
+ * Sample timestamps are relative to a "seed time" so the data always looks recent.
+ * Never read the clock at module scope: on Cloudflare Workers Date.now() is 0 outside a
+ * request (dates showed as 1969/1970), and server/browser would disagree (hydration errors).
+ * The seed comes from the root route loader, so SSR and the browser build identical data.
+ */
 const HOUR = 3_600_000;
-const BASE = Math.floor(Date.now() / HOUR) * HOUR;
-const hoursAgo = (h: number) => new Date(BASE - h * HOUR).toISOString();
+
+/** Current time rounded down to the hour — call inside a request/handler, never at module scope. */
+export const currentSeedTime = () => Math.floor(Date.now() / HOUR) * HOUR;
 
 type Row = [
   num: number,
@@ -49,7 +55,9 @@ const rows: Row[] = [
   [1024, "Printer driver missing on new laptop", "Cannot print to the staffroom printer from the newly issued laptop.", "u15", "languages", "main-1", "printing", "low", "resolved", "u03", "a17", 470, 455],
 ];
 
-export const TICKETS: Ticket[] = rows.map(
+export function buildSampleTickets(seedTime: number): Ticket[] {
+  const hoursAgo = (h: number) => new Date(seedTime - h * HOUR).toISOString();
+  return rows.map(
   ([num, subject, description, requesterId, departmentId, locationId, categoryId, priority, status, assigneeId, assetId, created, resolved]) => {
     const createdAt = hoursAgo(created);
     const resolvedAt = resolved !== undefined ? hoursAgo(resolved) : null;
@@ -72,10 +80,12 @@ export const TICKETS: Ticket[] = rows.map(
       resolvedAt,
     };
   },
-);
+  );
+}
 
 /** Activity feed derived from the tickets so it always matches them. */
-export const ACTIVITY: Activity[] = TICKETS.flatMap((t) => {
+export function buildSampleActivity(tickets: Ticket[]): Activity[] {
+  return tickets.flatMap((t) => {
   const events: Activity[] = [
     { id: `${t.id}-c`, ticketId: t.id, actorId: t.requesterId, type: "created", at: t.createdAt },
   ];
@@ -108,9 +118,10 @@ export const ACTIVITY: Activity[] = TICKETS.flatMap((t) => {
     });
   }
   return events;
-}).sort((a, b) => b.at.localeCompare(a.at));
+  }).sort((a, b) => b.at.localeCompare(a.at));
+}
 
-/** Monthly totals for the previous months (the current month is counted from TICKETS). */
+/** Monthly totals for the previous months (the current month is counted from the live tickets). */
 export const MONTHLY_HISTORY: { monthsAgo: number; created: number; resolved: number }[] = [
   { monthsAgo: 5, created: 58, resolved: 54 },
   { monthsAgo: 4, created: 71, resolved: 66 },

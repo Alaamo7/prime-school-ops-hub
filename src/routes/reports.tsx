@@ -14,7 +14,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TICKET_CATEGORIES, useDesk } from "@/data/desk-store";
+import { SCHOOL, TICKET_CATEGORIES, useDesk } from "@/data/desk-store";
+import { monthKey } from "@/lib/dates";
 import { MONTHLY_HISTORY } from "@/data/mock/tickets";
 import { useI18n } from "@/i18n/I18nProvider";
 import { isOverdue, metSla, resolutionHours } from "@/lib/ticket-rules";
@@ -44,7 +45,9 @@ function ReportsPage() {
   const rate = tickets.length ? (done.length / tickets.length) * 100 : 0;
 
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  // Month boundaries follow the school's time zone, not the server's or the viewer's.
+  const thisMonth = monthKey(now, SCHOOL.timeZone);
+  const inThisMonth = (iso: string) => monthKey(new Date(iso), SCHOOL.timeZone) === thisMonth;
   const monthly = [
     ...MONTHLY_HISTORY.map((m) => ({
       month: fmtMonth(new Date(now.getFullYear(), now.getMonth() - m.monthsAgo, 15)),
@@ -53,8 +56,8 @@ function ReportsPage() {
     })),
     {
       month: fmtMonth(now),
-      created: tickets.filter((tk) => new Date(tk.createdAt).getTime() >= monthStart).length,
-      resolved: done.filter((tk) => new Date(tk.resolvedAt!).getTime() >= monthStart).length,
+      created: tickets.filter((tk) => inThisMonth(tk.createdAt)).length,
+      resolved: done.filter((tk) => tk.resolvedAt !== null && inThisMonth(tk.resolvedAt)).length,
     },
   ];
   const monthlyConfig = {

@@ -253,7 +253,9 @@ function CreateTicketPage() {
               <Button type="button" variant="outline" onClick={() => navigate({ to: "/tickets" })}>
                 {t.common.cancel}
               </Button>
-              <Button type="submit">{ct.submit}</Button>
+              <Button type="submit" disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}>
+                {ct.submit}
+              </Button>
             </div>
           </div>
         </form>

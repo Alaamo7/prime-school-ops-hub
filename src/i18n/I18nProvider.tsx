@@ -2,11 +2,15 @@ import { DirectionProvider } from "@radix-ui/react-direction";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { SCHOOL } from "@/data/mock/reference";
+import { parseDate } from "@/lib/dates";
 import type { Lang, Localized } from "@/types/desk";
 import { ar } from "./ar";
 import { en, type Dict } from "./en";
 
 const STORAGE_KEY = "itsd.lang";
+/** Cookie the server reads so the first page load already renders in the saved language. */
+export const LANG_COOKIE = "itsd_lang";
+const NO_DATE = "—";
 const DICTS: Record<Lang, Dict> = { en, ar };
 const LOCALES: Record<Lang, string> = { en: "en-GB", ar: "ar-EG-u-nu-latn" };
 
@@ -17,21 +21,29 @@ interface I18nValue {
   setLang: (lang: Lang) => void;
   /** Pick the current-language value of a bilingual field. */
   l: (value: Localized) => string;
-  fmtDate: (iso: string) => string;
-  fmtDateTime: (iso: string) => string;
+  /** Formats a date; missing or invalid values show "—" (never 1970). */
+  fmtDate: (value: string | null | undefined) => string;
+  fmtDateTime: (value: string | null | undefined) => string;
   fmtMonth: (date: Date) => string;
   fmtNumber: (n: number, maxFractionDigits?: number) => string;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+export function isLang(v: unknown): v is Lang {
+  return v === "en" || v === "ar";
+}
 
-  // Read the saved choice after hydration so server and client render the same first frame.
+/** `initialLang` comes from the language cookie via the root loader (same on server and browser). */
+export function I18nProvider({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
+
+  // Older visits saved the choice only in localStorage; carry it over once.
   useEffect(() => {
+    if (document.cookie.includes(`${LANG_COOKIE}=`)) return;
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "ar") setLangState(saved);
+    if (isLang(saved) && saved !== initialLang) setLang(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const dir = lang === "ar" ? "rtl" : "ltr";
@@ -44,6 +56,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
   }, []);
 
   const value = useMemo<I18nValue>(() => {
@@ -64,8 +77,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       t: DICTS[lang],
       setLang,
       l: (v) => v[lang],
-      fmtDate: (iso) => date.format(new Date(iso)),
-      fmtDateTime: (iso) => dateTime.format(new Date(iso)),
+      fmtDate: (v) => {
+        const d = parseDate(v);
+        return d ? date.format(d) : NO_DATE;
+      },
+      fmtDateTime: (v) => {
+        const d = parseDate(v);
+        return d ? dateTime.format(d) : NO_DATE;
+      },
       fmtMonth: (d) => month.format(d),
       fmtNumber: (n, max = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: max }).format(n),
     };

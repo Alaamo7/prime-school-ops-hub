@@ -34,6 +34,8 @@ use the editor.
 - All UI text lives in `src/i18n/en.ts` + `src/i18n/ar.ts` (ar typed as `Dict`); read via `useI18n()`. Why: every label must exist in both languages.
 - Layout uses logical Tailwind utilities (`ms-/me-/ps-/pe-/start-/end-/text-start`), never left/right, and `I18nProvider` sets `<html dir>` + Radix `DirectionProvider`. Why: Arabic must render true RTL.
 - Dates/times format through `useI18n()` helpers with the school's fixed time zone. Why: SSR and browser must render identical text.
-- Pages read and write data only through `useDesk()` in `src/data/desk-store.tsx` (seeded from `src/data/mock`, in-memory). Why: swapping to a real database later only touches the store.
+- Pages read and write data only through `useDesk()` in `src/data/desk-store.tsx` (in-memory, seeded from `src/data/mock` using the root loader's `seedTime`). Why: swapping to a real database later only touches the store.
+- Never read the clock or randomness at module scope; take time from a loader/handler. Why: on Cloudflare Workers `Date.now()` is 0 outside a request (dates became 1970) and SSR/browser must match.
+- The language choice is stored in the `itsd_lang` cookie and read by the root loader, which sets `<html lang dir>` on the server. Why: Arabic must render RTL from the first paint.
 - Domain types in `src/types/desk.ts` carry `schoolId` on school-owned records. Why: future multi-school support.
 - Business rules (due dates, overdue, SLA) live in `src/lib/ticket-rules.ts` with tests beside it.

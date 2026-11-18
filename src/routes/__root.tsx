@@ -15,7 +15,10 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { DeskStoreProvider } from "@/data/desk-store";
-import { I18nProvider } from "@/i18n/I18nProvider";
+import { currentSeedTime } from "@/data/mock/tickets";
+import { I18nProvider, isLang, LANG_COOKIE } from "@/i18n/I18nProvider";
+import { getLangCookie } from "@/i18n/lang-cookie.functions";
+import type { Lang } from "@/types/desk";
 
 function NotFoundComponent() {
   return (
@@ -77,7 +80,19 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+function readLangCookieInBrowser(): Lang {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE}=([^;]+)`));
+  return isLang(match?.[1]) ? match[1] : "en";
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Runs per request on the server (and on client navigations), never at module scope:
+  // gives server and browser the same sample-data seed time and the saved language.
+  loader: async () => ({
+    seedTime: currentSeedTime(),
+    lang: typeof document === "undefined" ? await getLangCookie() : readLangCookieInBrowser(),
+  }),
+  staleTime: Infinity,
   head: () => ({
     // Each content route sets its own title/description. Never add og:image here.
     meta: [
@@ -111,8 +126,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const lang = Route.useLoaderData({ select: (d) => d?.lang }) ?? "en";
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -126,11 +142,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { seedTime, lang } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <DeskStoreProvider>
+      <I18nProvider initialLang={lang}>
+        <DeskStoreProvider seedTime={seedTime}>
           <AppShell>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />

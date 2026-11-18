@@ -175,7 +175,9 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 {t.common.cancel}
               </Button>
-              <Button type="submit">{t.assets.save}</Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {t.assets.save}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

@@ -4,13 +4,13 @@
  * When the database is connected, swap the state + actions here for real queries/mutations;
  * pages only use the hook below, so they will not need to change.
  */
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { computeDueAt } from "@/lib/ticket-rules";
 import type { Activity, Asset, Ticket, User } from "@/types/desk";
 import { ASSETS } from "./mock/assets";
 import { ASSET_CATEGORIES, DEPARTMENTS, LOCATIONS, SCHOOL, TICKET_CATEGORIES } from "./mock/reference";
-import { ACTIVITY, TICKETS } from "./mock/tickets";
+import { buildSampleActivity, buildSampleTickets } from "./mock/tickets";
 import { USERS } from "./mock/users";
 
 export type NewTicketInput = Pick<
@@ -30,14 +30,22 @@ interface DeskStore {
 
 const DeskContext = createContext<DeskStore | null>(null);
 
-export function DeskStoreProvider({ children }: { children: ReactNode }) {
-  const [tickets, setTickets] = useState<Ticket[]>(TICKETS);
+/** `seedTime` must be the same value on server and browser (it comes from the root loader). */
+export function DeskStoreProvider({ seedTime, children }: { seedTime: number; children: ReactNode }) {
+  const [seed] = useState(() => {
+    const tickets = buildSampleTickets(seedTime);
+    return { tickets, activity: buildSampleActivity(tickets) };
+  });
+  const [tickets, setTickets] = useState<Ticket[]>(seed.tickets);
   const [assets, setAssets] = useState<Asset[]>(ASSETS);
-  const [activity, setActivity] = useState<Activity[]>(ACTIVITY);
+  const [activity, setActivity] = useState<Activity[]>(seed.activity);
+  // Ref-based counter so two quick submits can never produce the same ticket ID.
+  const lastTicketNum = useRef(Math.max(...seed.tickets.map((t) => Number(t.id.replace("TCK-", "")))));
 
   const createTicket = useCallback(
     (input: NewTicketInput) => {
-      const nextNum = Math.max(...tickets.map((t) => Number(t.id.replace("TCK-", "")))) + 1;
+      lastTicketNum.current += 1;
+      const nextNum = lastTicketNum.current;
       const now = new Date().toISOString();
       const ticket: Ticket = {
         ...input,
@@ -57,7 +65,7 @@ export function DeskStoreProvider({ children }: { children: ReactNode }) {
       ]);
       return ticket;
     },
-    [tickets],
+    [],
   );
 
   const createAsset = useCallback((input: NewAssetInput) => {
