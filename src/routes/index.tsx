@@ -28,7 +28,7 @@ export const Route = createFileRoute("/")({
 
 function Dashboard() {
   const { t, fmtNumber, fmtDate, fmtDateTime, l } = useI18n();
-  const { tickets, activity } = useDesk();
+  const { tickets, activity, loading, error } = useDesk();
   const summary = summarizeTickets(tickets);
   const recent = [...tickets].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6);
 
@@ -87,7 +87,7 @@ function Dashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recent.map((tk) => (
+              {loading ? <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">{t.common.loading}</TableCell></TableRow> : error ? <TableRow><TableCell colSpan={6} role="alert" className="py-8 text-center text-destructive">{error}</TableCell></TableRow> : recent.length === 0 ? <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">{t.common.noResults}</TableCell></TableRow> : recent.map((tk) => (
                 <TableRow key={tk.id}>
                   <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">{tk.id}</TableCell>
                   <TableCell className="max-w-[14rem]">

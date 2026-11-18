@@ -16,7 +16,6 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SCHOOL, TICKET_CATEGORIES, useDesk } from "@/data/desk-store";
 import { monthKey } from "@/lib/dates";
-import { MONTHLY_HISTORY } from "@/data/mock/tickets";
 import { useI18n } from "@/i18n/I18nProvider";
 import { isOverdue, metSla, resolutionHours } from "@/lib/ticket-rules";
 
@@ -36,7 +35,7 @@ export const Route = createFileRoute("/reports")({
 
 function ReportsPage() {
   const { t, l, fmtNumber, fmtMonth, dir } = useI18n();
-  const { tickets, users } = useDesk();
+  const { tickets, users, loading, error } = useDesk();
   const rtl = dir === "rtl";
 
   const done = tickets.filter((tk) => tk.resolvedAt);
@@ -49,11 +48,11 @@ function ReportsPage() {
   const thisMonth = monthKey(now, SCHOOL.timeZone);
   const inThisMonth = (iso: string) => monthKey(new Date(iso), SCHOOL.timeZone) === thisMonth;
   const monthly = [
-    ...MONTHLY_HISTORY.map((m) => ({
-      month: fmtMonth(new Date(now.getFullYear(), now.getMonth() - m.monthsAgo, 15)),
-      created: m.created,
-      resolved: m.resolved,
-    })),
+    ...Array.from({ length: 5 }, (_, i) => 4 - i).map((monthsAgo) => {
+      const start = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+      const end = new Date(now.getFullYear(), now.getMonth() - monthsAgo + 1, 1);
+      return { month: fmtMonth(start), created: tickets.filter((tk) => new Date(tk.createdAt) >= start && new Date(tk.createdAt) < end).length, resolved: done.filter((tk) => tk.resolvedAt && new Date(tk.resolvedAt) >= start && new Date(tk.resolvedAt) < end).length };
+    }),
     {
       month: fmtMonth(now),
       created: tickets.filter((tk) => inThisMonth(tk.createdAt)).length,
@@ -93,6 +92,9 @@ function ReportsPage() {
         subtitle={t.reports.subtitle}
         actions={<span className="rounded-md border bg-card px-3 py-1.5 text-sm text-muted-foreground">{t.reports.period}</span>}
       />
+
+      {loading && <p role="status" className="mb-4 text-sm text-muted-foreground">{t.common.loading}</p>}
+      {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard label={t.reports.slaCompliance} value={`${fmtNumber(sla)}%`} hint={t.reports.slaHint} icon={Gauge} tone="primary" />

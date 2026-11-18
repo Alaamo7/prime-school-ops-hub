@@ -2,8 +2,9 @@ export const en = {
   app: {
     name: "Smart IT Service Desk",
     tagline: "AI-Powered School IT Support & Ticket Management",
-    sampleData: "Sample data",
-    sampleDataHint: "This prototype uses sample data. Changes reset when the page reloads.",
+    sampleData: "Database unavailable",
+    sampleDataHint: "Configure Supabase to load and save service desk records.",
+    databaseReady: "Supabase connected",
   },
   nav: {
     groupDesk: "Service desk",
@@ -47,6 +48,7 @@ export const en = {
     viewAll: "View all",
     noResults: "No matching records",
     noResultsHint: "Try a different search or clear the filters.",
+    loading: "Loading…",
     optional: "optional",
     select: "Select…",
     close: "Close",
@@ -210,7 +212,7 @@ export const en = {
     inactive: "Inactive",
     filterRole: "Role",
     people: (n: number) => `${n} people`,
-    accountsNote: "Accounts will be created and edited here once sign-in is connected.",
+    accountsNote: "Account roles are assigned by an administrator. Public sign-up can only create requester accounts.",
   },
   settings: {
     title: "Settings",

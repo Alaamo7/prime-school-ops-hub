@@ -67,10 +67,14 @@ function CreateTicketPage() {
   const priority = form.watch("priority");
   const ct = t.createTicket;
 
-  const onSubmit = (values: FormValues) => {
-    const ticket = createTicket({ ...values, assetId: values.assetId === NO_ASSET ? null : values.assetId });
-    toast.success(ct.success(ticket.id), { description: ct.successHint });
-    navigate({ to: "/tickets" });
+  const onSubmit = async (values: FormValues) => {
+    try {
+      const ticket = await createTicket({ ...values, assetId: values.assetId === NO_ASSET ? null : values.assetId });
+      toast.success(ct.success(ticket.id), { description: ct.successHint });
+      await navigate({ to: "/tickets" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (t.lang.label === "Switch to Arabic" ? "تعذر حفظ التذكرة." : "Could not save ticket."));
+    }
   };
 
   const select = (

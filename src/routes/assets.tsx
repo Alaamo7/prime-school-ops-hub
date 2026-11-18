@@ -39,7 +39,7 @@ const CHIP_DOT: Record<AssetStatus, string> = {
 
 function AssetsPage() {
   const { t, l, fmtNumber } = useI18n();
-  const { assets } = useDesk();
+  const { assets, loading, error } = useDesk();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const [status, setStatus] = useState(ALL);
@@ -140,7 +140,7 @@ function AssetsPage() {
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-card">
-        {rows.length === 0 ? (
+        {loading ? <p role="status" className="p-8 text-center text-sm text-muted-foreground">{t.common.loading}</p> : error ? <p role="alert" className="p-8 text-center text-sm text-destructive">{error}</p> : rows.length === 0 ? (
           <EmptyState />
         ) : (
           <>

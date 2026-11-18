@@ -4,8 +4,9 @@ export const ar: Dict = {
   app: {
     name: "مكتب الدعم التقني الذكي",
     tagline: "نظام دعم تقنية المعلومات وإدارة التذاكر المدعوم بالذكاء الاصطناعي",
-    sampleData: "بيانات تجريبية",
-    sampleDataHint: "يستخدم هذا النموذج بيانات تجريبية، وتُلغى التغييرات عند إعادة تحميل الصفحة.",
+    sampleData: "قاعدة البيانات غير متاحة",
+    sampleDataHint: "أعدّ Supabase لتحميل سجلات مكتب الدعم وحفظها.",
+    databaseReady: "اتصال Supabase جاهز",
   },
   nav: {
     groupDesk: "مكتب الدعم",
@@ -49,6 +50,7 @@ export const ar: Dict = {
     viewAll: "عرض الكل",
     noResults: "لا توجد سجلات مطابقة",
     noResultsHint: "جرّب بحثًا مختلفًا أو امسح عوامل التصفية.",
+    loading: "جارٍ التحميل…",
     optional: "اختياري",
     select: "اختر…",
     close: "إغلاق",
@@ -212,7 +214,7 @@ export const ar: Dict = {
     inactive: "غير نشط",
     filterRole: "الدور",
     people: (n: number) => `${n} مستخدم`,
-    accountsNote: "سيتم إنشاء الحسابات وتعديلها هنا بعد ربط تسجيل الدخول.",
+    accountsNote: "يُسند المدير الأدوار، ولا ينشئ التسجيل العام إلا حسابات مقدّمي الطلبات.",
   },
   settings: {
     title: "الإعدادات",

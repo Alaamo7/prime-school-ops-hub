@@ -65,16 +65,20 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: DEFAULTS });
   const c = t.assets.columns;
 
-  const onSubmit = (v: Values) => {
+  const onSubmit = async (v: Values) => {
     const tag = v.tag.toUpperCase();
     if (assets.some((a) => a.tag.toUpperCase() === tag)) {
       form.setError("tag", { message: "tagDuplicate" });
       return;
     }
-    createAsset({ ...v, tag, assignedUserId: v.assignedUserId === NO_USER ? null : v.assignedUserId });
-    toast.success(t.assets.success(tag), { description: t.createTicket.successHint });
-    form.reset(DEFAULTS);
-    setOpen(false);
+    try {
+      await createAsset({ ...v, tag, assignedUserId: v.assignedUserId === NO_USER ? null : v.assignedUserId });
+      toast.success(t.assets.success(tag), { description: t.createTicket.successHint });
+      form.reset(DEFAULTS);
+      setOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (t.lang.label === "Switch to Arabic" ? "تعذر حفظ الأصل." : "Could not save asset."));
+    }
   };
 
   const textField = (name: "tag" | "name" | "brand" | "model" | "serialNumber", label: string, ltr = false) => (
