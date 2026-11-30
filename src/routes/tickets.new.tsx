@@ -1,20 +1,32 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Paperclip } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { PageHeader } from "@/components/desk/PageHeader";
 import { Panel } from "@/components/desk/Panel";
 import { TFormMessage } from "@/components/desk/TFormMessage";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { DEPARTMENTS, LOCATIONS, TICKET_CATEGORIES, lookup, useDesk } from "@/data/desk-store";
 import { SLA_HOURS } from "@/data/mock/reference";
+import { ticketSchema, type TicketFormValues } from "@/lib/validation";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TicketPriority } from "@/types/desk";
 
@@ -35,24 +47,14 @@ export const Route = createFileRoute("/tickets/new")({
 const NO_ASSET = "none";
 const PRIORITIES: TicketPriority[] = ["low", "medium", "high", "critical"];
 
-const schema = z.object({
-  subject: z.string().trim().min(5, "subjectMin").max(120, "subjectMax"),
-  description: z.string().trim().min(10, "descriptionMin").max(2000, "descriptionMax"),
-  categoryId: z.string().min(1, "choose"),
-  priority: z.enum(["low", "medium", "high", "critical"]),
-  requesterId: z.string().min(1, "choose"),
-  departmentId: z.string().min(1, "choose"),
-  locationId: z.string().min(1, "choose"),
-  assetId: z.string(),
-});
-type FormValues = z.infer<typeof schema>;
+type FormValues = TicketFormValues;
 
 function CreateTicketPage() {
   const { t, l } = useI18n();
   const { users, assets, createTicket } = useDesk();
   const navigate = useNavigate();
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(ticketSchema),
     defaultValues: {
       subject: "",
       description: "",
@@ -68,7 +70,10 @@ function CreateTicketPage() {
   const ct = t.createTicket;
 
   const onSubmit = (values: FormValues) => {
-    const ticket = createTicket({ ...values, assetId: values.assetId === NO_ASSET ? null : values.assetId });
+    const ticket = createTicket({
+      ...values,
+      assetId: values.assetId === NO_ASSET ? null : values.assetId,
+    });
     toast.success(ct.success(ticket.id), { description: ct.successHint });
     navigate({ to: "/tickets" });
   };
@@ -116,7 +121,11 @@ function CreateTicketPage() {
     <>
       <PageHeader title={ct.title} subtitle={ct.subtitle} />
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-6 lg:grid-cols-3">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="grid gap-6 lg:grid-cols-3"
+        >
           <div className="space-y-6 lg:col-span-2">
             <Panel title={ct.sectionDetails} bodyClassName="space-y-5">
               <FormField
@@ -139,25 +148,17 @@ function CreateTicketPage() {
                   <FormItem>
                     <FormLabel>{ct.description}</FormLabel>
                     <FormControl>
-                      <Textarea rows={7} placeholder={ct.descriptionPlaceholder} maxLength={2000} {...field} />
+                      <Textarea
+                        rows={7}
+                        placeholder={ct.descriptionPlaceholder}
+                        maxLength={2000}
+                        {...field}
+                      />
                     </FormControl>
                     <TFormMessage />
                   </FormItem>
                 )}
               />
-              <div>
-                <p className="mb-2 text-sm font-medium">
-                  {ct.attachment} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
-                </p>
-                <div
-                  aria-disabled="true"
-                  className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed bg-surface-sunken px-4 py-8 text-center"
-                >
-                  <Paperclip className="size-5 text-muted-foreground" aria-hidden />
-                  <p className="text-sm text-muted-foreground">{ct.attachmentPlaceholder}</p>
-                  <p className="text-xs text-muted-foreground/80">{ct.attachmentFormats}</p>
-                </div>
-              </div>
             </Panel>
           </div>
 
@@ -188,7 +189,9 @@ function CreateTicketPage() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>{ct.priorityHint(SLA_HOURS[priority].resolution)}</FormDescription>
+                    <FormDescription>
+                      {ct.priorityHint(SLA_HOURS[priority].resolution)}
+                    </FormDescription>
                     <TFormMessage />
                   </FormItem>
                 )}
@@ -199,7 +202,10 @@ function CreateTicketPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {ct.relatedAsset} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
+                      {ct.relatedAsset}{" "}
+                      <span className="font-normal text-muted-foreground">
+                        ({t.common.optional})
+                      </span>
                     </FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
@@ -213,7 +219,10 @@ function CreateTicketPage() {
                           .filter((a) => a.status !== "retired")
                           .map((a) => (
                             <SelectItem key={a.id} value={a.id}>
-                              <span className="ltr-text font-mono text-xs text-muted-foreground">{a.tag}</span> · {a.name}
+                              <span className="ltr-text font-mono text-xs text-muted-foreground">
+                                {a.tag}
+                              </span>{" "}
+                              · {a.name}
                             </SelectItem>
                           ))}
                       </SelectContent>
@@ -233,7 +242,8 @@ function CreateTicketPage() {
                   description: ct.requesterHint,
                   onPick: (id) => {
                     const dept = lookup.user(id)?.departmentId;
-                    if (dept && !form.getValues("departmentId")) form.setValue("departmentId", dept, { shouldValidate: true });
+                    if (dept && !form.getValues("departmentId"))
+                      form.setValue("departmentId", dept, { shouldValidate: true });
                   },
                 },
               )}
@@ -253,7 +263,10 @@ function CreateTicketPage() {
               <Button type="button" variant="outline" onClick={() => navigate({ to: "/tickets" })}>
                 {t.common.cancel}
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}>
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}
+              >
                 {ct.submit}
               </Button>
             </div>

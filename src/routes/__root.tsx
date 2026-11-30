@@ -99,9 +99,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Smart IT Service Desk" },
-      { name: "description", content: "AI-powered school IT support and ticket management system." },
+      {
+        name: "description",
+        content: "School IT support and ticket management system.",
+      },
       { property: "og:title", content: "Smart IT Service Desk" },
-      { property: "og:description", content: "AI-powered school IT support and ticket management system." },
+      {
+        property: "og:description",
+        content: "School IT support and ticket management system.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

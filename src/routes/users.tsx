@@ -7,7 +7,14 @@ import { EmptyState } from "@/components/desk/EmptyState";
 import { ALL, FilterSelect } from "@/components/desk/FilterSelect";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { SearchInput } from "@/components/desk/SearchInput";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { lookup, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
@@ -17,9 +24,15 @@ export const Route = createFileRoute("/users")({
   head: () => ({
     meta: [
       { title: "User Management · Smart IT Service Desk" },
-      { name: "description", content: "Admins, supervisors, technicians and requesters in the school service desk." },
+      {
+        name: "description",
+        content: "Admins, IT managers, technicians and staff in the school service desk.",
+      },
       { property: "og:title", content: "User Management · Smart IT Service Desk" },
-      { property: "og:description", content: "Admins, supervisors, technicians and requesters in the school service desk." },
+      {
+        property: "og:description",
+        content: "Admins, IT managers, technicians and staff in the school service desk.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -27,7 +40,7 @@ export const Route = createFileRoute("/users")({
   component: UsersPage,
 });
 
-const ROLES: Role[] = ["admin", "supervisor", "technician", "requester"];
+const ROLES: Role[] = ["admin", "it_manager", "technician", "staff"];
 
 function initials(name: string) {
   return name
@@ -54,7 +67,8 @@ function UsersPage() {
     });
   }, [users, query, role]);
 
-  const ticketCount = (id: string) => tickets.filter((tk) => tk.requesterId === id || tk.assigneeId === id).length;
+  const ticketCount = (id: string) =>
+    tickets.filter((tk) => tk.requesterId === id || tk.assigneeId === id).length;
   const c = t.users.columns;
 
   return (
@@ -75,7 +89,9 @@ function UsersPage() {
           >
             <div className="flex items-center justify-between gap-2">
               <RoleBadge role={r} />
-              <span className="tabular text-2xl font-semibold">{fmtNumber(users.filter((u) => u.role === r).length)}</span>
+              <span className="tabular text-2xl font-semibold">
+                {fmtNumber(users.filter((u) => u.role === r).length)}
+              </span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">{t.roleDescription[r]}</p>
           </button>
@@ -113,7 +129,10 @@ function UsersPage() {
                 <TableRow key={u.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground" aria-hidden>
+                      <span
+                        className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
+                        aria-hidden
+                      >
                         {initials(u.name)}
                       </span>
                       <div className="min-w-0">
@@ -125,12 +144,29 @@ function UsersPage() {
                   <TableCell>
                     <RoleBadge role={u.role} />
                   </TableCell>
-                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">{l(lookup.department(u.departmentId)!.name)}</TableCell>
-                  <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{l(u.jobTitle)}</TableCell>
-                  <TableCell className="tabular hidden sm:table-cell">{fmtNumber(ticketCount(u.id))}</TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                    {l(lookup.department(u.departmentId)!.name)}
+                  </TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
+                    {l(u.jobTitle)}
+                  </TableCell>
+                  <TableCell className="tabular hidden sm:table-cell">
+                    {fmtNumber(ticketCount(u.id))}
+                  </TableCell>
                   <TableCell>
-                    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", u.active ? "text-status-resolved" : "text-muted-foreground")}>
-                      <span className={cn("size-1.5 rounded-full", u.active ? "bg-status-resolved" : "bg-status-closed")} aria-hidden />
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 text-xs font-medium",
+                        u.active ? "text-status-resolved" : "text-muted-foreground",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          u.active ? "bg-status-resolved" : "bg-status-closed",
+                        )}
+                        aria-hidden
+                      />
                       {u.active ? t.users.active : t.users.inactive}
                     </span>
                   </TableCell>

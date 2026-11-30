@@ -9,8 +9,16 @@ import { ALL, FilterSelect } from "@/components/desk/FilterSelect";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { SearchInput } from "@/components/desk/SearchInput";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ASSET_CATEGORIES, DEPARTMENTS, lookup, useDesk } from "@/data/desk-store";
+import { filterAssets } from "@/lib/filters";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import type { AssetStatus } from "@/types/desk";
@@ -19,9 +27,15 @@ export const Route = createFileRoute("/assets")({
   head: () => ({
     meta: [
       { title: "Assets · Smart IT Service Desk" },
-      { name: "description", content: "Virtual register of school laptops, displays, printers and network devices." },
+      {
+        name: "description",
+        content: "Virtual register of school laptops, displays, printers and network devices.",
+      },
       { property: "og:title", content: "Assets · Smart IT Service Desk" },
-      { property: "og:description", content: "Virtual register of school laptops, displays, printers and network devices." },
+      {
+        property: "og:description",
+        content: "Virtual register of school laptops, displays, printers and network devices.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -46,14 +60,7 @@ function AssetsPage() {
   const [department, setDepartment] = useState(ALL);
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return assets.filter((a) => {
-      if (category !== ALL && a.categoryId !== category) return false;
-      if (status !== ALL && a.status !== status) return false;
-      if (department !== ALL && a.departmentId !== department) return false;
-      if (!q) return true;
-      return [a.tag, a.name, a.serialNumber, a.brand, a.model].some((v) => v.toLowerCase().includes(q));
-    });
+    return filterAssets(assets, { query, category, status, department });
   }, [assets, query, category, status, department]);
 
   const filtered = query || category !== ALL || status !== ALL || department !== ALL;
@@ -94,7 +101,9 @@ function AssetsPage() {
           >
             <span className={cn("size-2 rounded-full", CHIP_DOT[s])} aria-hidden />
             {t.assetStatus[s]}
-            <span className="tabular font-semibold">{fmtNumber(assets.filter((a) => a.status === s).length)}</span>
+            <span className="tabular font-semibold">
+              {fmtNumber(assets.filter((a) => a.status === s).length)}
+            </span>
           </button>
         ))}
       </div>
@@ -163,16 +172,30 @@ function AssetsPage() {
                 <TableBody>
                   {rows.map((a) => (
                     <TableRow key={a.id}>
-                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs font-medium">{a.tag}</TableCell>
+                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs font-medium">
+                        {a.tag}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap font-medium">{a.name}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.assetCategory(a.categoryId)!.name)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {l(lookup.assetCategory(a.categoryId)!.name)}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap">{a.brand}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{a.model}</TableCell>
-                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">{a.serialNumber}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.department(a.departmentId)!.name)}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.location(a.locationId)!.name)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {a.model}
+                      </TableCell>
+                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">
+                        {a.serialNumber}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {l(lookup.department(a.departmentId)!.name)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {l(lookup.location(a.locationId)!.name)}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {lookup.user(a.assignedUserId)?.name ?? <span className="text-muted-foreground">—</span>}
+                        {lookup.user(a.assignedUserId)?.name ?? (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <AssetStatusBadge status={a.status} />
@@ -193,7 +216,9 @@ function AssetsPage() {
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <dt className="text-muted-foreground">{c.category}</dt>
                     <dd>{l(lookup.assetCategory(a.categoryId)!.name)}</dd>
-                    <dt className="text-muted-foreground">{c.brand} / {c.model}</dt>
+                    <dt className="text-muted-foreground">
+                      {c.brand} / {c.model}
+                    </dt>
                     <dd>
                       {a.brand} {a.model}
                     </dd>
