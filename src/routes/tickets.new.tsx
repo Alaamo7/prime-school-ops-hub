@@ -9,9 +9,22 @@ import { PageHeader } from "@/components/desk/PageHeader";
 import { Panel } from "@/components/desk/Panel";
 import { TFormMessage } from "@/components/desk/TFormMessage";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { DEPARTMENTS, LOCATIONS, TICKET_CATEGORIES, lookup, useDesk } from "@/data/desk-store";
 import { SLA_HOURS } from "@/data/mock/reference";
@@ -69,11 +82,20 @@ function CreateTicketPage() {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const ticket = await createTicket({ ...values, assetId: values.assetId === NO_ASSET ? null : values.assetId });
+      const ticket = await createTicket({
+        ...values,
+        assetId: values.assetId === NO_ASSET ? null : values.assetId,
+      });
       toast.success(ct.success(ticket.id), { description: ct.successHint });
       await navigate({ to: "/tickets" });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : (t.lang.label === "Switch to Arabic" ? "تعذر حفظ التذكرة." : "Could not save ticket."));
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t.lang.label === "Switch to Arabic"
+            ? "تعذر حفظ التذكرة."
+            : "Could not save ticket.",
+      );
     }
   };
 
@@ -120,7 +142,11 @@ function CreateTicketPage() {
     <>
       <PageHeader title={ct.title} subtitle={ct.subtitle} />
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-6 lg:grid-cols-3">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="grid gap-6 lg:grid-cols-3"
+        >
           <div className="space-y-6 lg:col-span-2">
             <Panel title={ct.sectionDetails} bodyClassName="space-y-5">
               <FormField
@@ -143,7 +169,12 @@ function CreateTicketPage() {
                   <FormItem>
                     <FormLabel>{ct.description}</FormLabel>
                     <FormControl>
-                      <Textarea rows={7} placeholder={ct.descriptionPlaceholder} maxLength={2000} {...field} />
+                      <Textarea
+                        rows={7}
+                        placeholder={ct.descriptionPlaceholder}
+                        maxLength={2000}
+                        {...field}
+                      />
                     </FormControl>
                     <TFormMessage />
                   </FormItem>
@@ -151,7 +182,8 @@ function CreateTicketPage() {
               />
               <div>
                 <p className="mb-2 text-sm font-medium">
-                  {ct.attachment} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
+                  {ct.attachment}{" "}
+                  <span className="font-normal text-muted-foreground">({t.common.optional})</span>
                 </p>
                 <div
                   aria-disabled="true"
@@ -192,7 +224,9 @@ function CreateTicketPage() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>{ct.priorityHint(SLA_HOURS[priority].resolution)}</FormDescription>
+                    <FormDescription>
+                      {ct.priorityHint(SLA_HOURS[priority].resolution)}
+                    </FormDescription>
                     <TFormMessage />
                   </FormItem>
                 )}
@@ -203,7 +237,10 @@ function CreateTicketPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {ct.relatedAsset} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
+                      {ct.relatedAsset}{" "}
+                      <span className="font-normal text-muted-foreground">
+                        ({t.common.optional})
+                      </span>
                     </FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
@@ -217,7 +254,10 @@ function CreateTicketPage() {
                           .filter((a) => a.status !== "retired")
                           .map((a) => (
                             <SelectItem key={a.id} value={a.id}>
-                              <span className="ltr-text font-mono text-xs text-muted-foreground">{a.tag}</span> · {a.name}
+                              <span className="ltr-text font-mono text-xs text-muted-foreground">
+                                {a.tag}
+                              </span>{" "}
+                              · {a.name}
                             </SelectItem>
                           ))}
                       </SelectContent>
@@ -237,7 +277,8 @@ function CreateTicketPage() {
                   description: ct.requesterHint,
                   onPick: (id) => {
                     const dept = lookup.user(id)?.departmentId;
-                    if (dept && !form.getValues("departmentId")) form.setValue("departmentId", dept, { shouldValidate: true });
+                    if (dept && !form.getValues("departmentId"))
+                      form.setValue("departmentId", dept, { shouldValidate: true });
                   },
                 },
               )}
@@ -257,7 +298,10 @@ function CreateTicketPage() {
               <Button type="button" variant="outline" onClick={() => navigate({ to: "/tickets" })}>
                 {t.common.cancel}
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}>
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}
+              >
                 {ct.submit}
               </Button>
             </div>
