@@ -22,12 +22,18 @@ export interface Database {
         school_id: string;
         full_name: string;
         email: string;
-        role: "admin" | "it_manager" | "technician" | "staff";
         department_id: string | null;
         job_title_en: string;
         job_title_ar: string;
         active: boolean;
         created_at: string;
+      }>;
+      user_roles: Table<{
+        id: string;
+        user_id: string;
+        role: "admin" | "it_manager" | "technician" | "staff";
+        created_at: string;
+        updated_at: string;
       }>;
       assets: Table<{
         id: string;
@@ -84,7 +90,12 @@ export interface Database {
       }>;
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      has_role: {
+        Args: { _user_id: string; _role: "admin" | "it_manager" | "technician" | "staff" };
+        Returns: boolean;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

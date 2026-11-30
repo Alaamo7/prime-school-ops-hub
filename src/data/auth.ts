@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { Role } from "@/types/desk";
 import { getSupabase, getSupabaseForAccessToken } from "./supabase";
 
 export const signIn = createServerFn({ method: "POST" })
@@ -11,10 +10,15 @@ export const signIn = createServerFn({ method: "POST" })
     if (error) throw new Error("Invalid email or password.");
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("role,active")
+      .select("active")
       .eq("id", result.user.id)
       .single();
-    if (profileError || !profile?.active) {
+    const { data: userRole, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", result.user.id)
+      .single();
+    if (profileError || !profile?.active || roleError || !userRole) {
       await supabase.auth.signOut();
       throw new Error("Account is inactive or has no service desk profile.");
     }
@@ -22,7 +26,7 @@ export const signIn = createServerFn({ method: "POST" })
       throw new Error("Email confirmation is required. Confirm your address, then sign in.");
     return {
       id: result.user.id,
-      role: profile.role as Role,
+      role: userRole.role,
       accessToken: result.session.access_token,
       refreshToken: result.session.refresh_token,
     };
@@ -68,16 +72,22 @@ export const currentProfile = createServerFn({ method: "GET" })
     if (error || !user) return null;
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("id,full_name,email,role,department_id,job_title_en,job_title_ar,active,school_id")
+      .select("id,full_name,email,department_id,job_title_en,job_title_ar,active,school_id")
       .eq("id", user.id)
       .single();
     if (profileError || !profile?.active) return null;
+    const { data: userRole, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .single();
+    if (roleError || !userRole) return null;
     return {
       id: profile.id,
       schoolId: profile.school_id,
       name: profile.full_name,
       email: profile.email,
-      role: profile.role,
+      role: userRole.role,
       departmentId: profile.department_id ?? "",
       jobTitle: { en: profile.job_title_en, ar: profile.job_title_ar },
       active: profile.active,

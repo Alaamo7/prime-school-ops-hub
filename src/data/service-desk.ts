@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { User, Role } from "@/types/desk";
 import { computeDueAt } from "@/lib/ticket-rules";
 import { getSupabaseForAccessToken } from "./supabase";
-import { hasPermission } from "@/lib/permissions";
+import { hasPermission, ROLES } from "@/lib/permissions";
 import type { NewTicketInput, NewAssetInput } from "./desk-store";
 
 const tokenSchema = z.string().min(20);
@@ -16,12 +16,23 @@ async function authorize(token: string, permission: Parameters<typeof hasPermiss
   if (error || !user) throw new Error("Authentication required.");
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id,school_id,role,active")
+    .select("id,school_id,active")
     .eq("id", user.id)
     .single();
-  if (profileError || !profile?.active || !hasPermission(profile.role as Role, permission))
+  const { data: userRole, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .single();
+  if (
+    profileError ||
+    !profile?.active ||
+    roleError ||
+    !userRole ||
+    !hasPermission(userRole.role, permission)
+  )
     throw new Error("You do not have permission for this operation.");
-  return { supabase, user, profile };
+  return { supabase, user, profile, role: userRole.role };
 }
 
 export type ServiceDeskSnapshot = {
@@ -74,22 +85,59 @@ export type UserActivity = {
 export const loadServiceDesk = createServerFn({ method: "GET" })
   .validator(z.object({ accessToken: tokenSchema }))
   .handler(async ({ data }): Promise<ServiceDeskSnapshot> => {
-    const { supabase, profile } = await authorize(data.accessToken, "view_own_tickets");
-    const [ticketResult, assetResult, profileResult, historyResult] = await Promise.all([
-      supabase.from("tickets").select("*").order("created_at", { ascending: false }),
-      supabase.from("assets").select("*").order("tag"),
-      supabase.from("profiles").select("*").eq("active", true).order("full_name"),
-      supabase
-        .from("ticket_history")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(100),
-    ]);
-    for (const result of [ticketResult, assetResult, profileResult, historyResult])
+    const { supabase, role } = await authorize(data.accessToken, "view_own_tickets");
+    const [ticketResult, assetResult, profileResult, historyResult, roleResult] = await Promise.all(
+      [
+        supabase.from("tickets").select("*").order("created_at", { ascending: false }),
+        supabase.from("assets").select("*").order("tag"),
+        supabase.from("profiles").select("*").eq("active", true).order("full_name"),
+        supabase
+          .from("ticket_history")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100),
+        supabase.from("user_roles").select("user_id,role"),
+      ],
+    );
+    for (const result of [ticketResult, assetResult, profileResult, historyResult, roleResult])
       if (result.error) throw result.error;
+    const rolesByUser = new Map((roleResult.data ?? []).map((r) => [r.user_id, r.role]));
+    const users: User[] = hasPermission(role, "view_users")
+      ? await Promise.all(
+          (profileResult.data ?? []).map(async (p) => {
+            let userRole = rolesByUser.get(p.id);
+            // IT Managers can read school profiles but only their own role row.
+            // The existing school-scoped helper reads other roles without widening RLS.
+            if (!userRole) {
+              for (const candidate of ROLES) {
+                const { data: matches, error } = await supabase.rpc("has_role", {
+                  _user_id: p.id,
+                  _role: candidate,
+                });
+                if (error) throw error;
+                if (matches) {
+                  userRole = candidate;
+                  break;
+                }
+              }
+            }
+            if (!userRole) throw new Error("Account has no service desk role.");
+            return {
+              id: p.id,
+              schoolId: p.school_id,
+              name: p.full_name,
+              email: p.email,
+              role: userRole,
+              departmentId: p.department_id ?? "",
+              jobTitle: { en: p.job_title_en, ar: p.job_title_ar },
+              active: p.active,
+            };
+          }),
+        )
+      : [];
     return {
       tickets: ticketResult.data ?? [],
-      assets: hasPermission(profile.role as Role, "view_assets") ? (assetResult.data ?? []) : [],
+      assets: hasPermission(role, "view_assets") ? (assetResult.data ?? []) : [],
       activity: (historyResult.data ?? []).map((item) => ({
         ...item,
         changes:
@@ -97,18 +145,7 @@ export const loadServiceDesk = createServerFn({ method: "GET" })
             ? (item.changes as Record<string, string | number | boolean | null>)
             : {},
       })),
-      users: hasPermission(profile.role as Role, "view_users")
-        ? (profileResult.data ?? []).map((p) => ({
-            id: p.id,
-            schoolId: p.school_id,
-            name: p.full_name,
-            email: p.email,
-            role: p.role,
-            departmentId: p.department_id ?? "",
-            jobTitle: { en: p.job_title_en, ar: p.job_title_ar },
-            active: p.active,
-          }))
-        : [],
+      users,
     };
   });
 
