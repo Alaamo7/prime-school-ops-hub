@@ -5,11 +5,29 @@ import { resolve } from "node:path";
 const sql = readFileSync(resolve(process.cwd(), "database/reference/001_service_desk.sql"), "utf8");
 describe("database reference schema", () => {
   it("defines required durable entities and auth linkage", () => {
-    for (const name of ["departments", "locations", "profiles", "assets", "tickets", "ticket_comments", "ticket_history"]) expect(sql).toContain(`public.${name}`);
+    for (const name of [
+      "departments",
+      "locations",
+      "profiles",
+      "assets",
+      "tickets",
+      "ticket_comments",
+      "ticket_history",
+    ])
+      expect(sql).toContain(`public.${name}`);
     expect(sql).toContain("references auth.users(id) on delete cascade");
   });
   it("enables RLS and avoids self-service role assignment", () => {
-    for (const name of ["departments", "locations", "profiles", "assets", "tickets", "ticket_comments", "ticket_history"]) expect(sql).toContain(`alter table public.${name} enable row level security`);
+    for (const name of [
+      "departments",
+      "locations",
+      "profiles",
+      "assets",
+      "tickets",
+      "ticket_comments",
+      "ticket_history",
+    ])
+      expect(sql).toContain(`alter table public.${name} enable row level security`);
     expect(sql).toContain("Only an admin may change a role");
     expect(sql).toContain("requester_id=(select auth.uid())");
   });
