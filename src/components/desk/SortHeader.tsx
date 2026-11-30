@@ -39,7 +39,11 @@ export function SortHeader<K extends string>({
       >
         {label}
         <Icon className={cn("size-3.5", !active && "opacity-40")} aria-hidden />
-        {active && <span className="sr-only">({sortDir === "asc" ? t.common.sortAsc : t.common.sortDesc})</span>}
+        {active && (
+          <span className="sr-only">
+            ({sortDir === "asc" ? t.common.sortAsc : t.common.sortDesc})
+          </span>
+        )}
       </button>
     </TableHead>
   );

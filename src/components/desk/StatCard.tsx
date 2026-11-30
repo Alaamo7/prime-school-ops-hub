@@ -6,7 +6,9 @@ const TONES = {
   primary: "bg-primary/10 text-primary",
   open: "bg-status-open/10 text-status-open",
   progress: "bg-status-progress/10 text-status-progress",
+  hold: "bg-status-hold/10 text-status-hold",
   resolved: "bg-status-resolved/10 text-status-resolved",
+  closed: "bg-status-closed/10 text-status-closed",
   overdue: "bg-status-overdue/10 text-status-overdue",
 } as const;
 

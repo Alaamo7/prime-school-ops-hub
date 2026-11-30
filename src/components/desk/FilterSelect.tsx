@@ -1,7 +1,14 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useI18n } from "@/i18n/I18nProvider";
+import { ALL_VALUE } from "@/lib/filters";
 
-export const ALL = "all";
+export const ALL = ALL_VALUE;
 
 /** Toolbar dropdown with an "All" option; the trigger reads "Label: Value". */
 export function FilterSelect({
@@ -16,7 +23,8 @@ export function FilterSelect({
   options: { value: string; label: string }[];
 }) {
   const { t } = useI18n();
-  const selected = value === ALL ? t.common.all : (options.find((o) => o.value === value)?.label ?? t.common.all);
+  const selected =
+    value === ALL ? t.common.all : (options.find((o) => o.value === value)?.label ?? t.common.all);
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} className="h-9 w-full bg-card sm:w-48">
