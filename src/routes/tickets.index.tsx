@@ -38,7 +38,7 @@ const PRIORITIES: TicketPriority[] = ["critical", "high", "medium", "low"];
 
 function TicketsPage() {
   const { t, l, fmtDate, lang } = useI18n();
-  const { tickets } = useDesk();
+  const { tickets, loading, error } = useDesk();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState(ALL);
   const [priority, setPriority] = useState(ALL);
@@ -158,7 +158,7 @@ function TicketsPage() {
       </p>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-card">
-        {rows.length === 0 ? (
+        {loading ? <p role="status" className="p-8 text-center text-sm text-muted-foreground">{t.common.loading}</p> : error ? <p role="alert" className="p-8 text-center text-sm text-destructive">{error}</p> : rows.length === 0 ? (
           <EmptyState />
         ) : (
           <>

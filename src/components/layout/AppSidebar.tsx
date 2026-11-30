@@ -25,7 +25,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { SCHOOL } from "@/data/desk-store";
+import { SCHOOL, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Dict } from "@/i18n/en";
 
@@ -60,6 +60,7 @@ const GROUPS: { label: keyof Dict["nav"]; items: NavItem[] }[] = [
 
 export function AppSidebar() {
   const { t, dir, l } = useI18n();
+  const { configured } = useDesk();
   const { setOpenMobile, isMobile } = useSidebar();
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") || "/" });
 
@@ -112,7 +113,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border group-data-[collapsible=icon]:hidden">
-        <p className="px-2 py-1 text-xs leading-relaxed text-sidebar-foreground/60">{t.app.sampleDataHint}</p>
+        <p className="px-2 py-1 text-xs leading-relaxed text-sidebar-foreground/60">{configured ? t.app.databaseReady : t.app.sampleDataHint}</p>
       </SidebarFooter>
     </Sidebar>
   );

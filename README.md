@@ -1,26 +1,69 @@
 # Prime School Ops Hub
 
-Implement exactly the screenshot and nothing else
+Smart IT Service Desk frontend built with React 19, TypeScript, TanStack Start/Router, Tailwind CSS and Supabase Auth + PostgreSQL. Arabic and English layouts are retained.
 
-This project was built with [Lovable](https://lovable.dev).
+## Architecture
 
-**Live app**: https://prime-school-ops-hub.lovable.app
+- UI routes live in `src/routes`; translation dictionaries remain in `src/i18n/en.ts` and `src/i18n/ar.ts`.
+- `src/data/desk-store.tsx` is the UI-facing typed store. Reads and writes go through Server Functions in `src/data/service-desk.ts`; handlers validate the Supabase access token, reload the authenticated user/profile, authorize the operation, and query PostgreSQL with that user's token. RLS is the final data boundary.
+- `src/data/database.types.ts` is the typed Supabase schema contract; update it after schema changes.
+- `database/reference/001_service_desk.sql` is a reviewed reference schema and policy script. **Lovable owns database schema changes in this repository** (see `AGENTS.md`), so this SQL is intentionally outside `supabase/migrations` and must not be applied directly. Have the connected Lovable workflow produce/approve the actual migration from this schema before using database features.
+- Knowledge base articles remain static content for now. Report history uses actual ticket rows and no longer injects synthetic monthly totals.
 
-## Build with Lovable
+## Local setup
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/18321e0c-cfff-4068-b1da-8e20e170c1bd).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js 20+ and npm (or Bun where available).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from a development Supabase project. These are client identifiers, never service-role secrets. `.env.local` is ignored. Public self-registration is currently disabled in code; accounts must be invited through the administrator-controlled Auth process. Email/password confirmation and redirect URLs must be configured in Supabase Auth.
+
+### Local Supabase
+
+```sh
+npx supabase init
+npx supabase start
+npx supabase status
+```
+
+Because Lovable manages schema files here, use its database workflow to create the schema migration. For an isolated local-only evaluation, you may manually run the reference SQL in `database/reference/001_service_desk.sql`; review and adapt it to the generated migration format first. Never apply it to production without a reviewed migration and backup plan. `database/reference/seed.sql` contains synthetic development-only tenant/reference data; create synthetic auth users through the local Auth UI so the profile trigger can create requester profiles. Promote a development fixture role only from local privileged SQL.
+
+For remote development, create a non-production Supabase project, configure its Auth email/redirect settings, obtain the URL and publishable/anon key, set them in `.env.local`, and have Lovable generate/review migrations. Do not run remote migrations from this workspace or expose service-role keys.
+
+## Authentication and roles
+
+`/login` authenticates with Supabase email/password. New auth users receive only the `requester` role through the database trigger; elevated roles are assigned by an administrator through a privileged admin process. The profile role/school trigger rejects self-promotion. Server Functions validate the caller and role before data access; PostgreSQL RLS scopes all records to the caller's school and ticket relation. The app currently has no persistent sign-out button or public registration form; Supabase session sign-in is available on the login route.
+
+| Capability | Admin | Supervisor | Technician | Requester |
+|---|---:|---:|---:|---:|
+| View all school tickets | Yes | Yes | Assigned only | Own only |
+| Create tickets | Yes | Yes | Yes | Yes |
+| Assign tickets | Yes | Yes | No | No |
+| Resolve tickets | Yes | Yes | Assigned tickets | No |
+| View/manage assets | Yes | Yes | Yes | No |
+| View users/reports | Yes | Yes | No | No |
+| Manage users/settings/roles | Yes | No | No | No |
+
+Internal comments are visible to staff roles. Requesters see only their own ticket's public comments. Audit history is actor-bound. Privileged backend keys are not shipped to the client.
+
+## Validation and checks
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+Tests cover domain rules, permission mapping and structural assertions for RLS/schema constraints. For actual database policy checks, run local Supabase with synthetic test accounts and add integration tests before production use.
+
+## Known limits
+
+- This phase does not include Active Directory, network discovery, ticket assignment/status mutation screens, settings persistence, file attachments, or a complete public registration UI.
+- Login and sign-up Server Functions exist; public self-registration remains disabled unless the optional development school id is configured.
+- UI selection data for departments/categories/locations still uses bilingual dictionaries in `src/data/mock/reference.ts`; migrate these identifiers into DB-backed school configuration in a follow-up.
+- Remaining mock files contain only synthetic test fixtures and static content; the operational store never loads them.
+- The repository's `AGENTS.md` requires schema changes through Lovable; the SQL under `database/reference` is not an applied migration.

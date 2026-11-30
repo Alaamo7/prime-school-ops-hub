@@ -15,7 +15,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { DeskStoreProvider } from "@/data/desk-store";
-import { currentSeedTime } from "@/data/mock/tickets";
 import { I18nProvider, isLang, LANG_COOKIE } from "@/i18n/I18nProvider";
 import { getLangCookie } from "@/i18n/lang-cookie.functions";
 import type { Lang } from "@/types/desk";
@@ -89,7 +88,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Runs per request on the server (and on client navigations), never at module scope:
   // gives server and browser the same sample-data seed time and the saved language.
   loader: async () => ({
-    seedTime: currentSeedTime(),
     lang: typeof document === "undefined" ? await getLangCookie() : readLangCookieInBrowser(),
   }),
   staleTime: Infinity,
@@ -142,12 +140,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { seedTime, lang } = Route.useLoaderData();
+  const { lang } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLang={lang}>
-        <DeskStoreProvider seedTime={seedTime}>
+        <DeskStoreProvider>
           <AppShell>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />

@@ -41,7 +41,7 @@ function initials(name: string) {
 
 function UsersPage() {
   const { t, l, fmtNumber } = useI18n();
-  const { users, tickets } = useDesk();
+  const { users, tickets, loading, error } = useDesk();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState(ALL);
 
@@ -94,7 +94,7 @@ function UsersPage() {
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-card">
-        {rows.length === 0 ? (
+        {loading ? <p role="status" className="p-8 text-center text-sm text-muted-foreground">{t.common.loading}</p> : error ? <p role="alert" className="p-8 text-center text-sm text-destructive">{error}</p> : rows.length === 0 ? (
           <EmptyState />
         ) : (
           <Table>
