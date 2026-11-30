@@ -1,7 +1,7 @@
 export const en = {
   app: {
     name: "Smart IT Service Desk",
-    tagline: "AI-Powered School IT Support & Ticket Management",
+    tagline: "School IT Support & Ticket Management",
     sampleData: "Database unavailable",
     sampleDataHint: "Configure Supabase to load and save service desk records.",
     databaseReady: "Supabase connected",
@@ -24,19 +24,29 @@ export const en = {
   status: {
     open: "Open",
     in_progress: "In Progress",
-    on_hold: "On Hold",
+    pending: "Pending",
     resolved: "Resolved",
     closed: "Closed",
     overdue: "Overdue",
   },
   priority: { low: "Low", medium: "Medium", high: "High", critical: "Critical" },
-  assetStatus: { in_use: "In use", in_stock: "In stock", in_repair: "In repair", retired: "Retired" },
-  role: { admin: "Admin", supervisor: "Supervisor", technician: "Technician", requester: "Requester" },
+  assetStatus: {
+    in_use: "In use",
+    in_stock: "In stock",
+    in_repair: "In repair",
+    retired: "Retired",
+  },
+  role: {
+    admin: "Admin",
+    it_manager: "IT Manager",
+    technician: "Technician",
+    staff: "Staff",
+  },
   roleDescription: {
     admin: "Full access, including users and settings.",
-    supervisor: "Assigns work and monitors service levels.",
+    it_manager: "Assigns work and monitors service levels.",
     technician: "Works on and resolves assigned tickets.",
-    requester: "Submits and follows their own requests.",
+    staff: "Submits and follows their own requests.",
   },
   common: {
     all: "All",
@@ -61,12 +71,16 @@ export const en = {
     total: "Total Tickets",
     open: "Open Tickets",
     inProgress: "In Progress",
+    pending: "Pending Tickets",
     resolved: "Resolved Tickets",
+    closed: "Closed Tickets",
     overdue: "Overdue Tickets",
     totalHint: "All recorded tickets",
     openHint: "Waiting for action",
     inProgressHint: "Being worked on",
-    resolvedHint: "Resolved or closed",
+    pendingHint: "Waiting on someone",
+    resolvedHint: "Fixed, not yet closed",
+    closedHint: "Completed and closed",
     overdueHint: "Past their due date",
     recentTickets: "Recent tickets",
     statusDistribution: "Ticket status distribution",
@@ -77,7 +91,8 @@ export const en = {
   activity: {
     created: (actor: string, id: string) => `${actor} created ${id}`,
     assigned: (actor: string, id: string) => `${actor} assigned ${id}`,
-    status_changed: (actor: string, id: string, status: string) => `${actor} moved ${id} to ${status}`,
+    status_changed: (actor: string, id: string, status: string) =>
+      `${actor} moved ${id} to ${status}`,
     resolved: (actor: string, id: string) => `${actor} resolved ${id}`,
   },
   tickets: {
@@ -126,7 +141,7 @@ export const en = {
     priorityHint: (h: number) => `Target resolution: ${h} hours`,
     submit: "Create ticket",
     success: (id: string) => `Ticket ${id} created`,
-    successHint: "Added to the sample data for this session only.",
+    successHint: "Saved to the service desk.",
   },
   validation: {
     subjectMin: "Subject must be at least 5 characters.",
@@ -212,7 +227,8 @@ export const en = {
     inactive: "Inactive",
     filterRole: "Role",
     people: (n: number) => `${n} people`,
-    accountsNote: "Account roles are assigned by an administrator. Public sign-up can only create requester accounts.",
+    accountsNote:
+      "Account roles are assigned by an administrator. Public sign-up can only create requester accounts.",
   },
   settings: {
     title: "Settings",
@@ -231,8 +247,8 @@ export const en = {
     notifications: "Notifications",
     notificationsHint: "Emails sent by the service desk.",
     notifyAssigned: "Email technicians when a ticket is assigned to them",
-    notifyOverdue: "Alert supervisors when a ticket becomes overdue",
-    notifyResolved: "Notify requesters when their ticket is resolved",
+    notifyOverdue: "Alert IT managers when a ticket becomes overdue",
+    notifyResolved: "Notify staff when their ticket is resolved",
     permissions: "Roles & permissions",
     permissionsHint: "What each role can do.",
     permission: "Permission",
@@ -249,8 +265,8 @@ export const en = {
     allowed: "Allowed",
     notAllowed: "Not allowed",
     save: "Save changes",
-    notSavedTitle: "Settings were not saved",
-    notSavedHint: "Saving will work once the database is connected.",
+    readOnlyNotice:
+      "Read-only preview. Settings cannot be changed or saved until the backend is connected.",
   },
   languages: { en: "English", ar: "العربية" },
 };
