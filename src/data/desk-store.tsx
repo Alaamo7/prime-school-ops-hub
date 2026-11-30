@@ -4,18 +4,39 @@
  * When the database is connected, swap the state + actions here for real queries/mutations;
  * pages only use the hook below, so they will not need to change.
  */
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { computeDueAt } from "@/lib/ticket-rules";
 import type { Activity, Asset, Ticket, User } from "@/types/desk";
 import { ASSETS } from "./mock/assets";
-import { ASSET_CATEGORIES, DEPARTMENTS, LOCATIONS, SCHOOL, TICKET_CATEGORIES } from "./mock/reference";
+import {
+  ASSET_CATEGORIES,
+  DEPARTMENTS,
+  LOCATIONS,
+  SCHOOL,
+  TICKET_CATEGORIES,
+} from "./mock/reference";
 import { buildSampleActivity, buildSampleTickets } from "./mock/tickets";
 import { USERS } from "./mock/users";
 
 export type NewTicketInput = Pick<
   Ticket,
-  "subject" | "description" | "categoryId" | "priority" | "departmentId" | "locationId" | "requesterId" | "assetId"
+  | "subject"
+  | "description"
+  | "categoryId"
+  | "priority"
+  | "departmentId"
+  | "locationId"
+  | "requesterId"
+  | "assetId"
 >;
 export type NewAssetInput = Omit<Asset, "id" | "schoolId">;
 
@@ -31,7 +52,13 @@ interface DeskStore {
 const DeskContext = createContext<DeskStore | null>(null);
 
 /** `seedTime` must be the same value on server and browser (it comes from the root loader). */
-export function DeskStoreProvider({ seedTime, children }: { seedTime: number; children: ReactNode }) {
+export function DeskStoreProvider({
+  seedTime,
+  children,
+}: {
+  seedTime: number;
+  children: ReactNode;
+}) {
   const [seed] = useState(() => {
     const tickets = buildSampleTickets(seedTime);
     return { tickets, activity: buildSampleActivity(tickets) };
@@ -40,36 +67,45 @@ export function DeskStoreProvider({ seedTime, children }: { seedTime: number; ch
   const [assets, setAssets] = useState<Asset[]>(ASSETS);
   const [activity, setActivity] = useState<Activity[]>(seed.activity);
   // Ref-based counter so two quick submits can never produce the same ticket ID.
-  const lastTicketNum = useRef(Math.max(...seed.tickets.map((t) => Number(t.id.replace("TCK-", "")))));
-
-  const createTicket = useCallback(
-    (input: NewTicketInput) => {
-      lastTicketNum.current += 1;
-      const nextNum = lastTicketNum.current;
-      const now = new Date().toISOString();
-      const ticket: Ticket = {
-        ...input,
-        id: `TCK-${nextNum}`,
-        schoolId: SCHOOL.id,
-        status: "open",
-        assigneeId: null,
-        createdAt: now,
-        updatedAt: now,
-        dueAt: computeDueAt(now, input.priority),
-        resolvedAt: null,
-      };
-      setTickets((prev) => [ticket, ...prev]);
-      setActivity((prev) => [
-        { id: `${ticket.id}-c`, ticketId: ticket.id, actorId: input.requesterId, type: "created", at: now },
-        ...prev,
-      ]);
-      return ticket;
-    },
-    [],
+  const lastTicketNum = useRef(
+    Math.max(...seed.tickets.map((t) => Number(t.id.replace("TCK-", "")))),
   );
 
+  const createTicket = useCallback((input: NewTicketInput) => {
+    lastTicketNum.current += 1;
+    const nextNum = lastTicketNum.current;
+    const now = new Date().toISOString();
+    const ticket: Ticket = {
+      ...input,
+      id: `TCK-${nextNum}`,
+      schoolId: SCHOOL.id,
+      status: "open",
+      assigneeId: null,
+      createdAt: now,
+      updatedAt: now,
+      dueAt: computeDueAt(now, input.priority),
+      resolvedAt: null,
+    };
+    setTickets((prev) => [ticket, ...prev]);
+    setActivity((prev) => [
+      {
+        id: `${ticket.id}-c`,
+        ticketId: ticket.id,
+        actorId: input.requesterId,
+        type: "created",
+        at: now,
+      },
+      ...prev,
+    ]);
+    return ticket;
+  }, []);
+
+  // Counter instead of Date.now(): two adds in the same millisecond can never share an ID.
+  const lastAssetNum = useRef(0);
   const createAsset = useCallback((input: NewAssetInput) => {
-    const asset: Asset = { ...input, id: `a-${Date.now()}`, schoolId: SCHOOL.id };
+    lastAssetNum.current += 1;
+    const id = `a-new-${String(lastAssetNum.current).padStart(3, "0")}`;
+    const asset: Asset = { ...input, id, schoolId: SCHOOL.id };
     setAssets((prev) => [asset, ...prev]);
     return asset;
   }, []);
