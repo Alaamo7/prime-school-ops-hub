@@ -1,5 +1,13 @@
 import { DirectionProvider } from "@radix-ui/react-direction";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { SCHOOL } from "@/data/mock/reference";
 import { parseDate } from "@/lib/dates";
@@ -35,7 +43,13 @@ export function isLang(v: unknown): v is Lang {
 }
 
 /** `initialLang` comes from the language cookie via the root loader (same on server and browser). */
-export function I18nProvider({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
+export function I18nProvider({
+  initialLang,
+  children,
+}: {
+  initialLang: Lang;
+  children: ReactNode;
+}) {
   const [lang, setLangState] = useState<Lang>(initialLang);
 
   // Older visits saved the choice only in localStorage; carry it over once.
@@ -62,7 +76,12 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
   const value = useMemo<I18nValue>(() => {
     const locale = LOCALES[lang];
     const tz = SCHOOL.timeZone;
-    const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: tz });
+    const date = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: tz,
+    });
     const dateTime = new Intl.DateTimeFormat(locale, {
       day: "numeric",
       month: "short",
@@ -86,7 +105,8 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
         return d ? dateTime.format(d) : NO_DATE;
       },
       fmtMonth: (d) => month.format(d),
-      fmtNumber: (n, max = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: max }).format(n),
+      fmtNumber: (n, max = 0) =>
+        new Intl.NumberFormat(locale, { maximumFractionDigits: max }).format(n),
     };
   }, [lang, dir, setLang]);
 
