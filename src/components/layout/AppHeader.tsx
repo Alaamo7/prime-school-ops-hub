@@ -11,7 +11,9 @@ export function AppHeader() {
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card/95 px-3 backdrop-blur sm:px-4">
       <SidebarTrigger aria-label={t.nav.toggleSidebar} className="rtl:-scale-x-100" />
       <Separator orientation="vertical" className="mx-1 h-5" />
-      <p className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">{t.app.tagline}</p>
+      <p className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">
+        {t.app.tagline}
+      </p>
       <div className="ms-auto flex items-center gap-2">
         <span
           title={t.app.sampleDataHint}
