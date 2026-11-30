@@ -5,3 +5,9 @@
 - [x] Reports and Settings pages
 - [x] Rename school to Prime International School / مدرسة برايم الدولية
 - [x] Verify in browser (EN + AR, desktop + mobile)
+
+## Supabase stabilization
+
+- [x] Apply unseeded service desk migration with four roles and school-scoped RLS
+- [x] Configure and verify the requested public environment values
+- [x] Verify schema, grants, security findings and focused tests; report exact results
