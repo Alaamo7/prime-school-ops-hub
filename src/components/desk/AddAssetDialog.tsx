@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,8 +15,15 @@ import {
 } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ASSET_CATEGORIES, DEPARTMENTS, LOCATIONS, useDesk } from "@/data/desk-store";
+import { assetSchema, type AssetFormValues } from "@/lib/validation";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { AssetStatus } from "@/types/desk";
 import { TFormMessage } from "./TFormMessage";
@@ -25,25 +31,7 @@ import { TFormMessage } from "./TFormMessage";
 const NO_USER = "none";
 const STATUSES: AssetStatus[] = ["in_use", "in_stock", "in_repair", "retired"];
 
-const text = (max: number) => z.string().trim().min(1, "required").max(max, "tooLong");
-const schema = z.object({
-  tag: z
-    .string()
-    .trim()
-    .min(1, "required")
-    .max(30, "tooLong")
-    .regex(/^[A-Za-z0-9-]+$/, "tagFormat"),
-  name: text(80),
-  categoryId: z.string().min(1, "choose"),
-  brand: text(40),
-  model: text(60),
-  serialNumber: text(40),
-  departmentId: z.string().min(1, "choose"),
-  locationId: z.string().min(1, "choose"),
-  assignedUserId: z.string(),
-  status: z.enum(["in_use", "in_stock", "in_repair", "retired"]),
-});
-type Values = z.infer<typeof schema>;
+type Values = AssetFormValues;
 
 const DEFAULTS: Values = {
   tag: "",
@@ -62,7 +50,7 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
   const { t, l } = useI18n();
   const { assets, users, createAsset } = useDesk();
   const [open, setOpen] = useState(false);
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: DEFAULTS });
+  const form = useForm<Values>({ resolver: zodResolver(assetSchema), defaultValues: DEFAULTS });
   const c = t.assets.columns;
 
   const onSubmit = (v: Values) => {
@@ -71,13 +59,21 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
       form.setError("tag", { message: "tagDuplicate" });
       return;
     }
-    createAsset({ ...v, tag, assignedUserId: v.assignedUserId === NO_USER ? null : v.assignedUserId });
+    createAsset({
+      ...v,
+      tag,
+      assignedUserId: v.assignedUserId === NO_USER ? null : v.assignedUserId,
+    });
     toast.success(t.assets.success(tag), { description: t.createTicket.successHint });
     form.reset(DEFAULTS);
     setOpen(false);
   };
 
-  const textField = (name: "tag" | "name" | "brand" | "model" | "serialNumber", label: string, ltr = false) => (
+  const textField = (
+    name: "tag" | "name" | "brand" | "model" | "serialNumber",
+    label: string,
+    ltr = false,
+  ) => (
     <FormField
       control={form.control}
       name={name}
@@ -85,7 +81,11 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <Input {...field} dir={ltr ? "ltr" : undefined} className={ltr ? "font-mono text-sm" : undefined} />
+            <Input
+              {...field}
+              dir={ltr ? "ltr" : undefined}
+              className={ltr ? "font-mono text-sm" : undefined}
+            />
           </FormControl>
           <TFormMessage />
         </FormItem>
