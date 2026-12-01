@@ -16,7 +16,7 @@ import { compareValues, filterTickets, PRIORITY_RANK, STATUS_RANK } from "@/lib/
 import { isOverdue } from "@/lib/ticket-rules";
 import type { Ticket, TicketPriority, TicketStatus } from "@/types/desk";
 
-export const Route = createFileRoute("/tickets/")({
+export const Route = createFileRoute("/_authenticated/tickets/")({
   head: () => ({
     meta: [
       { title: "Tickets · Smart IT Service Desk" },

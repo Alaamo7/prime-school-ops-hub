@@ -42,3 +42,4 @@ use the editor.
 - Domain types in `src/types/desk.ts` carry `schoolId` on school-owned records. Why: future multi-school support.
 - Business rules (due dates, overdue, SLA) live in `src/lib/ticket-rules.ts` with tests beside it.
 - Persist authorization roles only in `public.user_roles`; school-scoped RLS uses authenticated, fixed-search-path helpers. Why: editable profiles must never be a privilege source, and the helpers must avoid recursive RLS.
+- Keep app pages under the client-only `_authenticated` layout, using the existing Supabase session check before mounting the desk store and AppShell; keep `/login` public. Why: browser sessions are unavailable during SSR and signed-out visitors must not see protected pages or their sidebar.

@@ -33,7 +33,7 @@ import {
   technicianStats,
 } from "@/lib/report-stats";
 
-export const Route = createFileRoute("/reports")({
+export const Route = createFileRoute("/_authenticated/reports")({
   head: () => ({
     meta: [
       { title: "Reports · Smart IT Service Desk" },

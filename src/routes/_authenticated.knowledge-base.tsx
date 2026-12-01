@@ -19,7 +19,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import type { KbArticle } from "@/types/desk";
 
-export const Route = createFileRoute("/knowledge-base")({
+export const Route = createFileRoute("/_authenticated/knowledge-base")({
   head: () => ({
     meta: [
       { title: "Knowledge Base · Smart IT Service Desk" },

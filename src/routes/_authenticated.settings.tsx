@@ -29,7 +29,7 @@ import { SLA_HOURS } from "@/data/mock/reference";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Lang, TicketPriority } from "@/types/desk";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
       { title: "Settings · Smart IT Service Desk" },

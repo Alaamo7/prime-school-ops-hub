@@ -28,7 +28,7 @@ import { lookup, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import { isOverdue, summarizeTickets } from "@/lib/ticket-rules";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
       { title: "Dashboard · Smart IT Service Desk" },

@@ -20,7 +20,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types/desk";
 
-export const Route = createFileRoute("/users")({
+export const Route = createFileRoute("/_authenticated/users")({
   head: () => ({
     meta: [
       { title: "User Management · Smart IT Service Desk" },

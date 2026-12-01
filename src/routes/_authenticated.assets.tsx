@@ -23,7 +23,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import type { AssetStatus } from "@/types/desk";
 
-export const Route = createFileRoute("/assets")({
+export const Route = createFileRoute("/_authenticated/assets")({
   head: () => ({
     meta: [
       { title: "Assets · Smart IT Service Desk" },

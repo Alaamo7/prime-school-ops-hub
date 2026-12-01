@@ -8,7 +8,19 @@ import { signIn } from "@/data/auth";
 import { getSupabase } from "@/data/supabase";
 import { useI18n } from "@/i18n/I18nProvider";
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
+export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "Sign in · Smart IT Service Desk" },
+      { name: "description", content: "Sign in to the Prime International School IT service desk." },
+      { property: "og:title", content: "Sign in · Smart IT Service Desk" },
+      { property: "og:description", content: "Sign in to the Prime International School IT service desk." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: LoginPage,
+});
 function LoginPage() {
   const { lang } = useI18n();
   const [email, setEmail] = useState("");

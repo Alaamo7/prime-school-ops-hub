@@ -12,9 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AppShell } from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui/sonner";
-import { DeskStoreProvider } from "@/data/desk-store";
 import { I18nProvider, isLang, LANG_COOKIE } from "@/i18n/I18nProvider";
 import { getLangCookie } from "@/i18n/lang-cookie.functions";
 import type { Lang } from "@/types/desk";
@@ -151,13 +149,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLang={lang}>
-        <DeskStoreProvider>
-          <AppShell>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </AppShell>
-          <Toaster position="top-center" />
-        </DeskStoreProvider>
+        <Outlet />
+        <Toaster position="top-center" />
       </I18nProvider>
     </QueryClientProvider>
   );
