@@ -31,6 +31,7 @@ export type Database = {
           tag: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_user_id?: string | null
           brand: string
@@ -96,6 +97,7 @@ export type Database = {
           school_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -123,6 +125,7 @@ export type Database = {
           school_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -154,6 +157,7 @@ export type Database = {
           school_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -198,6 +202,7 @@ export type Database = {
           ticket_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -236,16 +241,17 @@ export type Database = {
       ticket_history: {
         Row: {
           actor_id: string | null
-          changes: Json
+          changes: NonNullable<Json>
           created_at: string
           event_type: string
           id: string
           ticket_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           event_type: string
           id?: string
@@ -254,7 +260,7 @@ export type Database = {
         }
         Update: {
           actor_id?: string | null
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           event_type?: string
           id?: string
@@ -297,6 +303,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           assignee_id?: string | null
@@ -379,6 +386,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -402,10 +410,10 @@ export type Database = {
     Functions: {
       can_view_ticket: { Args: { target_ticket: string }; Returns: boolean }
       current_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      current_school_id: { Args: never; Returns: string }
+      current_school_id: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
