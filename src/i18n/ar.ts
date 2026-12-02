@@ -57,6 +57,7 @@ export const ar: Dict = {
     cancel: "إلغاء",
     none: "لا يوجد",
     unassigned: "غير مُسندة",
+    unassignedReference: "غير مُعيّن",
     viewAll: "عرض الكل",
     noResults: "لا توجد سجلات مطابقة",
     noResultsHint: "جرّب بحثًا مختلفًا أو امسح عوامل التصفية.",

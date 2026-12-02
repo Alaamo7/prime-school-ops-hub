@@ -8,7 +8,8 @@
 
 ## Supabase stabilization
 
-- [ ] Repair fail-closed Auth lifecycle provisioning; run isolated SQL regressions and existing tests, verify automatic build, and commit without creating users
+- [x] Repair fail-closed Auth lifecycle provisioning; run isolated SQL regressions and existing tests, verify automatic build, and commit without creating users
+- [x] Fix missing/unknown department and sibling reference lookups with bilingual Unassigned fallback; run rendering regressions without changing requester mapping or navigation
 
 - [x] Protect app routes while keeping login public; run routing and role regression tests and verify the automatic build
 

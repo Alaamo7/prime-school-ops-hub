@@ -153,7 +153,7 @@ function UsersPage() {
                     <RoleBadge role={u.role} />
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
-                    {l(lookup.department(u.departmentId)!.name)}
+                    {l(lookup.department(u.departmentId)?.name, t.common.unassignedReference)}
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
                     {l(u.jobTitle)}

@@ -55,6 +55,7 @@ export const en = {
     cancel: "Cancel",
     none: "None",
     unassigned: "Unassigned",
+    unassignedReference: "Unassigned",
     viewAll: "View all",
     noResults: "No matching records",
     noResultsHint: "Try a different search or clear the filters.",

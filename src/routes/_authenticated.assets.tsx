@@ -185,7 +185,7 @@ function AssetsPage() {
                       </TableCell>
                       <TableCell className="whitespace-nowrap font-medium">{a.name}</TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {l(lookup.assetCategory(a.categoryId)!.name)}
+                        {l(lookup.assetCategory(a.categoryId)?.name, t.common.unassignedReference)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">{a.brand}</TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">
@@ -195,10 +195,10 @@ function AssetsPage() {
                         {a.serialNumber}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {l(lookup.department(a.departmentId)!.name)}
+                        {l(lookup.department(a.departmentId)?.name, t.common.unassignedReference)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {l(lookup.location(a.locationId)!.name)}
+                        {l(lookup.location(a.locationId)?.name, t.common.unassignedReference)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
                         {lookup.user(a.assignedUserId)?.name ?? (
@@ -223,7 +223,7 @@ function AssetsPage() {
                   <p className="font-medium">{a.name}</p>
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <dt className="text-muted-foreground">{c.category}</dt>
-                    <dd>{l(lookup.assetCategory(a.categoryId)!.name)}</dd>
+                    <dd>{l(lookup.assetCategory(a.categoryId)?.name, t.common.unassignedReference)}</dd>
                     <dt className="text-muted-foreground">
                       {c.brand} / {c.model}
                     </dt>
@@ -233,9 +233,9 @@ function AssetsPage() {
                     <dt className="text-muted-foreground">{c.serial}</dt>
                     <dd className="ltr-text font-mono">{a.serialNumber}</dd>
                     <dt className="text-muted-foreground">{c.department}</dt>
-                    <dd>{l(lookup.department(a.departmentId)!.name)}</dd>
+                    <dd>{l(lookup.department(a.departmentId)?.name, t.common.unassignedReference)}</dd>
                     <dt className="text-muted-foreground">{c.location}</dt>
-                    <dd>{l(lookup.location(a.locationId)!.name)}</dd>
+                    <dd>{l(lookup.location(a.locationId)?.name, t.common.unassignedReference)}</dd>
                     <dt className="text-muted-foreground">{c.assignedUser}</dt>
                     <dd>{lookup.user(a.assignedUserId)?.name ?? "—"}</dd>
                   </dl>

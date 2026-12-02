@@ -188,7 +188,7 @@ function Dashboard() {
                       </p>
                     </TableCell>
                     <TableCell className="hidden text-muted-foreground 2xl:table-cell">
-                      {l(lookup.department(tk.departmentId)!.name)}
+                      {l(lookup.department(tk.departmentId)?.name, t.common.unassignedReference)}
                     </TableCell>
                     <TableCell>
                       <PriorityBadge priority={tk.priority} />

@@ -28,7 +28,7 @@ interface I18nValue {
   t: Dict;
   setLang: (lang: Lang) => void;
   /** Pick the current-language value of a bilingual field. */
-  l: (value: Localized) => string;
+  l: (value: Localized | undefined, fallback?: string) => string;
   /** Formats a date; missing or invalid values show "—" (never 1970). */
   fmtDate: (value: string | null | undefined) => string;
   fmtDateTime: (value: string | null | undefined) => string;
@@ -95,7 +95,7 @@ export function I18nProvider({
       dir,
       t: DICTS[lang],
       setLang,
-      l: (v) => v[lang],
+      l: (v, fallback = "") => v?.[lang] ?? fallback,
       fmtDate: (v) => {
         const d = parseDate(v);
         return d ? date.format(d) : NO_DATE;

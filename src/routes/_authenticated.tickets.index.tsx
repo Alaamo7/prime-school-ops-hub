@@ -72,9 +72,9 @@ function TicketsPage() {
       id: (tk) => Number(tk.id.replace(/\D/g, "")),
       subject: (tk) => tk.subject.toLowerCase(),
       requester: (tk) => lookup.user(tk.requesterId)?.name ?? "",
-      department: (tk) => l(lookup.department(tk.departmentId)!.name),
-      location: (tk) => l(lookup.location(tk.locationId)!.name),
-      category: (tk) => l(lookup.category(tk.categoryId)!.name),
+      department: (tk) => l(lookup.department(tk.departmentId)?.name, t.common.unassignedReference),
+      location: (tk) => l(lookup.location(tk.locationId)?.name, t.common.unassignedReference),
+      category: (tk) => l(lookup.category(tk.categoryId)?.name, t.common.unassignedReference),
       priority: (tk) => PRIORITY_RANK[tk.priority],
       status: (tk) => STATUS_RANK[tk.status],
       assignee: (tk) => lookup.user(tk.assigneeId)?.name ?? "\uffff",
@@ -87,7 +87,7 @@ function TicketsPage() {
       { query, status, priority, category, department },
       requesterName,
     ).sort((a, b) => compareValues(get(a), get(b), sortDir, lang));
-  }, [tickets, query, status, priority, category, department, sortKey, sortDir, l, lang]);
+  }, [tickets, query, status, priority, category, department, sortKey, sortDir, l, lang, t.common.unassignedReference]);
 
   const filtered =
     query || status !== ALL || priority !== ALL || category !== ALL || department !== ALL;
@@ -216,13 +216,13 @@ function TicketsPage() {
                           {lookup.user(tk.requesterId)?.name}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-muted-foreground">
-                          {l(lookup.department(tk.departmentId)!.name)}
+                          {l(lookup.department(tk.departmentId)?.name, t.common.unassignedReference)}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-muted-foreground">
-                          {l(lookup.location(tk.locationId)!.name)}
+                          {l(lookup.location(tk.locationId)?.name, t.common.unassignedReference)}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-muted-foreground">
-                          {l(lookup.category(tk.categoryId)!.name)}
+                          {l(lookup.category(tk.categoryId)?.name, t.common.unassignedReference)}
                         </TableCell>
                         <TableCell>
                           <PriorityBadge priority={tk.priority} />
@@ -273,11 +273,11 @@ function TicketsPage() {
                       <dt className="text-muted-foreground">{c.requester}</dt>
                       <dd>{lookup.user(tk.requesterId)?.name}</dd>
                       <dt className="text-muted-foreground">{c.department}</dt>
-                      <dd>{l(lookup.department(tk.departmentId)!.name)}</dd>
+                      <dd>{l(lookup.department(tk.departmentId)?.name, t.common.unassignedReference)}</dd>
                       <dt className="text-muted-foreground">{c.location}</dt>
-                      <dd>{l(lookup.location(tk.locationId)!.name)}</dd>
+                      <dd>{l(lookup.location(tk.locationId)?.name, t.common.unassignedReference)}</dd>
                       <dt className="text-muted-foreground">{c.category}</dt>
-                      <dd>{l(lookup.category(tk.categoryId)!.name)}</dd>
+                      <dd>{l(lookup.category(tk.categoryId)?.name, t.common.unassignedReference)}</dd>
                       <dt className="text-muted-foreground">{c.assignee}</dt>
                       <dd>{assignee ? assignee.name : t.common.unassigned}</dd>
                       <dt className="text-muted-foreground">{c.created}</dt>

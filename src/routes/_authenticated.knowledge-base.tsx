@@ -101,7 +101,7 @@ function KnowledgeBasePage() {
             >
               <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
                 <BookOpen className="size-3" aria-hidden />
-                {l(lookup.category(a.categoryId)!.name)}
+                {l(lookup.category(a.categoryId)?.name, t.common.unassignedReference)}
               </span>
               <h2 className="font-semibold leading-snug group-hover:text-primary">{l(a.title)}</h2>
               <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{l(a.summary)}</p>
