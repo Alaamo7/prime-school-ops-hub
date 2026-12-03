@@ -28,6 +28,7 @@ import {
 import { SCHOOL, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Dict } from "@/i18n/en";
+import { hasPermission, type Permission } from "@/lib/permissions";
 
 type NavPath =
   | "/"
@@ -38,7 +39,7 @@ type NavPath =
   | "/reports"
   | "/users"
   | "/settings";
-type NavItem = { to: NavPath; label: keyof Dict["nav"]; icon: LucideIcon };
+type NavItem = { to: NavPath; label: keyof Dict["nav"]; icon: LucideIcon; permission?: Permission };
 
 const GROUPS: { label: keyof Dict["nav"]; items: NavItem[] }[] = [
   {
@@ -59,16 +60,20 @@ const GROUPS: { label: keyof Dict["nav"]; items: NavItem[] }[] = [
   {
     label: "groupAdmin",
     items: [
-      { to: "/reports", label: "reports", icon: BarChart3 },
-      { to: "/users", label: "users", icon: Users },
-      { to: "/settings", label: "settings", icon: Settings },
+      { to: "/reports", label: "reports", icon: BarChart3, permission: "view_reports" },
+      { to: "/users", label: "users", icon: Users, permission: "view_users" },
+      { to: "/settings", label: "settings", icon: Settings, permission: "manage_settings" },
     ],
   },
 ];
 
 export function AppSidebar() {
   const { t, dir, l } = useI18n();
-  const { configured } = useDesk();
+  const { configured, role } = useDesk();
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.permission || hasPermission(role, item.permission)),
+  })).filter((group) => group.items.length > 0);
   const { setOpenMobile, isMobile } = useSidebar();
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") || "/" });
 
@@ -89,7 +94,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {GROUPS.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.label}>
             <SidebarGroupLabel className="text-sidebar-foreground/55">
               {t.nav[group.label]}

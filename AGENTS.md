@@ -46,3 +46,5 @@ use the editor.
 - Test lifecycle migration SQL against isolated PostgreSQL event fixtures, never live Auth accounts. Why: behavioral trigger regression coverage must not create users or modify seed data.
 - Resolve optional reference names through `useI18n().l(value, fallback)` with the bilingual unassigned-reference label. Why: empty or unknown reference IDs must not crash page rendering or sorting.
 - Keep app pages under the client-only `_authenticated` layout, using the existing Supabase session check before mounting the desk store and AppShell; keep `/login` public. Why: browser sessions are unavailable during SSR and signed-out visitors must not see protected pages or their sidebar.
+- Restricted pages share a session/profile permission guard; sidebar filtering uses the same unchanged permission matrix. Why: hidden navigation must not permit direct URL access.
+- Populate ticket name lookups from store users and the school-scoped participant directory before rendering children. Why: restricted roles need display names without access to other profile fields.

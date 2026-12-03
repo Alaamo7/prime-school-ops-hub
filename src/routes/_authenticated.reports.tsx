@@ -22,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { SCHOOL, TICKET_CATEGORIES, useDesk } from "@/data/desk-store";
+import { requirePermission } from "@/lib/require-permission";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
   avgResolutionHours,
@@ -34,6 +35,7 @@ import {
 } from "@/lib/report-stats";
 
 export const Route = createFileRoute("/_authenticated/reports")({
+  beforeLoad: () => requirePermission("view_reports"),
   head: () => ({
     meta: [
       { title: "Reports · Smart IT Service Desk" },

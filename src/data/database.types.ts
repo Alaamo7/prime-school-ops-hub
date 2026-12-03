@@ -91,6 +91,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      ticket_participant_names: {
+        Args: never;
+        Returns: { user_id: string; full_name: string }[];
+      };
       has_role: {
         Args: { _user_id: string; _role: "admin" | "it_manager" | "technician" | "staff" };
         Returns: boolean;

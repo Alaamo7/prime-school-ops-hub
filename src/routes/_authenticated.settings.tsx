@@ -25,11 +25,13 @@ import {
 } from "@/components/ui/table";
 import { SCHOOL } from "@/data/desk-store";
 import { can, PERMISSIONS, ROLES, type SettingsPermission } from "@/lib/permissions";
+import { requirePermission } from "@/lib/require-permission";
 import { SLA_HOURS } from "@/data/mock/reference";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Lang, TicketPriority } from "@/types/desk";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  beforeLoad: () => requirePermission("manage_settings"),
   head: () => ({
     meta: [
       { title: "Settings · Smart IT Service Desk" },

@@ -36,6 +36,7 @@ async function authorize(token: string, permission: Parameters<typeof hasPermiss
 }
 
 export type ServiceDeskSnapshot = {
+  directory: { id: string; name: string }[];
   tickets: UserTicket[];
   assets: UserAsset[];
   users: User[];
@@ -135,7 +136,14 @@ export const loadServiceDesk = createServerFn({ method: "GET" })
           }),
         )
       : [];
+    let directory: ServiceDeskSnapshot["directory"] = [];
+    if (!hasPermission(role, "view_users")) {
+      const { data: names, error } = await supabase.rpc("ticket_participant_names");
+      if (error) throw error;
+      directory = (names ?? []).map((row) => ({ id: row.user_id, name: row.full_name }));
+    }
     return {
+      directory,
       tickets: ticketResult.data ?? [],
       assets: hasPermission(role, "view_assets") ? (assetResult.data ?? []) : [],
       activity: (historyResult.data ?? []).map((item) => ({

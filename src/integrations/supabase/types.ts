@@ -421,6 +421,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      ticket_participant_names: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "it_manager" | "technician" | "staff"

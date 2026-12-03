@@ -8,6 +8,10 @@
 
 ## Supabase stabilization
 
+- [x] Filter navigation and guard restricted pages using the existing permission matrix
+- [x] Apply the supplied ticket-participant directory migration and repair ticket name lookups
+- [x] Run the full regression suite, verify the build, and commit on the stabilization branch
+
 - [x] Repair fail-closed Auth lifecycle provisioning; run isolated SQL regressions and existing tests, verify automatic build, and commit without creating users
 - [x] Fix missing/unknown department and sibling reference lookups with bilingual Unassigned fallback; run rendering regressions without changing requester mapping or navigation
 

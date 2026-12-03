@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Activity, Asset, Ticket, User } from "@/types/desk";
+import type { Activity, Asset, Role, Ticket, User } from "@/types/desk";
 import {
   DEPARTMENTS,
   LOCATIONS,
@@ -39,6 +39,8 @@ export type NewTicketInput = Pick<
 >;
 export type NewAssetInput = Omit<Asset, "id" | "schoolId">;
 type DeskState = {
+  role: Role;
+  directory: { id: string; name: string }[];
   tickets: Ticket[];
   assets: Asset[];
   users: User[];
@@ -105,6 +107,8 @@ const toActivity = (a: UserActivity): Activity => {
 
 export function DeskStoreProvider({ children }: { seedTime?: number; children: ReactNode }) {
   const [state, setState] = useState<DeskState>({
+    role: "staff",
+    directory: [],
     tickets: [],
     assets: [],
     users: [],
@@ -116,6 +120,8 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
   const refresh = useCallback(async () => {
     if (!isSupabaseConfigured()) {
       setState({
+        role: "staff",
+        directory: [],
         tickets: [],
         assets: [],
         users: [],
@@ -131,6 +137,8 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
       const { data: authData } = await getSupabase().auth.getSession();
       if (!authData.session) {
         setState({
+          role: "staff",
+          directory: [],
           tickets: [],
           assets: [],
           users: [],
@@ -146,6 +154,8 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
       });
       if (!profile) {
         setState({
+          role: "staff",
+          directory: [],
           tickets: [],
           assets: [],
           users: [],
@@ -160,6 +170,8 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
         data: { accessToken: authData.session.access_token },
       });
       setState({
+        role: profile.role,
+        directory: data.directory,
         tickets: data.tickets.map(toTicket),
         assets: data.assets.map(toAsset),
         users: data.users.length ? data.users : [profile],
@@ -215,10 +227,13 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
     },
     [refresh],
   );
-  const value = useMemo(
-    () => ({ ...state, refresh, createTicket, createAsset }),
-    [state, refresh, createTicket, createAsset],
-  );
+  const value = useMemo(() => {
+    userMap.clear();
+    for (const user of state.users) userMap.set(user.id, user);
+    nameMap.clear();
+    for (const person of state.directory) nameMap.set(person.id, person.name);
+    return { ...state, refresh, createTicket, createAsset };
+  }, [state, refresh, createTicket, createAsset]);
   return <DeskContext.Provider value={value}>{children}</DeskContext.Provider>;
 }
 
@@ -230,12 +245,14 @@ export function useDesk(): DeskStore {
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
 export const lookup = {
   user: (id: string | null) => (id ? userMap.get(id) : undefined),
+  name: (id: string | null) => (id ? nameMap.get(id) : undefined),
   department: (id: string) => deptMap.get(id),
   location: (id: string) => locMap.get(id),
   category: (id: string) => catMap.get(id),
   assetCategory: (id: string) => assetCatMap.get(id),
 };
 const userMap = new Map<string, User>();
+const nameMap = new Map<string, string>();
 const deptMap = byId(DEPARTMENTS);
 const locMap = byId(LOCATIONS);
 const catMap = byId(TICKET_CATEGORIES);
