@@ -7,9 +7,9 @@
 export type Lang = "en" | "ar";
 export type Localized = Record<Lang, string>;
 
-export type Role = "admin" | "supervisor" | "technician" | "requester";
+export type Role = "admin" | "it_manager" | "technician" | "staff";
 
-export type TicketStatus = "open" | "in_progress" | "on_hold" | "resolved" | "closed";
+export type TicketStatus = "open" | "in_progress" | "pending" | "resolved" | "closed";
 export type TicketPriority = "low" | "medium" | "high" | "critical";
 export type AssetStatus = "in_use" | "in_stock" | "in_repair" | "retired";
 

@@ -16,7 +16,13 @@ import {
 } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ASSET_CATEGORIES, DEPARTMENTS, LOCATIONS, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { AssetStatus } from "@/types/desk";
@@ -72,16 +78,30 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
       return;
     }
     try {
-      await createAsset({ ...v, tag, assignedUserId: v.assignedUserId === NO_USER ? null : v.assignedUserId });
+      await createAsset({
+        ...v,
+        tag,
+        assignedUserId: v.assignedUserId === NO_USER ? null : v.assignedUserId,
+      });
       toast.success(t.assets.success(tag), { description: t.createTicket.successHint });
       form.reset(DEFAULTS);
       setOpen(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : (t.lang.label === "Switch to Arabic" ? "تعذر حفظ الأصل." : "Could not save asset."));
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t.lang.label === "Switch to Arabic"
+            ? "تعذر حفظ الأصل."
+            : "Could not save asset.",
+      );
     }
   };
 
-  const textField = (name: "tag" | "name" | "brand" | "model" | "serialNumber", label: string, ltr = false) => (
+  const textField = (
+    name: "tag" | "name" | "brand" | "model" | "serialNumber",
+    label: string,
+    ltr = false,
+  ) => (
     <FormField
       control={form.control}
       name={name}
@@ -89,7 +109,11 @@ export function AddAssetDialog({ trigger }: { trigger: React.ReactNode }) {
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <Input {...field} dir={ltr ? "ltr" : undefined} className={ltr ? "font-mono text-sm" : undefined} />
+            <Input
+              {...field}
+              dir={ltr ? "ltr" : undefined}
+              className={ltr ? "font-mono text-sm" : undefined}
+            />
           </FormControl>
           <TFormMessage />
         </FormItem>

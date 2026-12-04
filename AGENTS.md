@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
@@ -39,3 +41,10 @@ use the editor.
 - The language choice is stored in the `itsd_lang` cookie and read by the root loader, which sets `<html lang dir>` on the server. Why: Arabic must render RTL from the first paint.
 - Domain types in `src/types/desk.ts` carry `schoolId` on school-owned records. Why: future multi-school support.
 - Business rules (due dates, overdue, SLA) live in `src/lib/ticket-rules.ts` with tests beside it.
+- Persist authorization roles only in `public.user_roles`; school-scoped RLS uses authenticated, fixed-search-path helpers. Why: editable profiles must never be a privilege source, and the helpers must avoid recursive RLS.
+- Provision profiles on Auth INSERT or app-metadata UPDATE only from server-controlled school metadata; reject school changes/removal after provisioning and never overwrite roles. Why: Auth admin creation sets metadata after insertion, and tenant identity must remain immutable.
+- Test lifecycle migration SQL against isolated PostgreSQL event fixtures, never live Auth accounts. Why: behavioral trigger regression coverage must not create users or modify seed data.
+- Resolve optional reference names through `useI18n().l(value, fallback)` with the bilingual unassigned-reference label. Why: empty or unknown reference IDs must not crash page rendering or sorting.
+- Keep app pages under the client-only `_authenticated` layout, using the existing Supabase session check before mounting the desk store and AppShell; keep `/login` public. Why: browser sessions are unavailable during SSR and signed-out visitors must not see protected pages or their sidebar.
+- Restricted pages share a session/profile permission guard; sidebar filtering uses the same unchanged permission matrix. Why: hidden navigation must not permit direct URL access.
+- Populate ticket name lookups from store users and the school-scoped participant directory before rendering children. Why: restricted roles need display names without access to other profile fields.

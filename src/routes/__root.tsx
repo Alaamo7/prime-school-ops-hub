@@ -12,9 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AppShell } from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui/sonner";
-import { DeskStoreProvider } from "@/data/desk-store";
 import { I18nProvider, isLang, LANG_COOKIE } from "@/i18n/I18nProvider";
 import { getLangCookie } from "@/i18n/lang-cookie.functions";
 import type { Lang } from "@/types/desk";
@@ -97,9 +95,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Smart IT Service Desk" },
-      { name: "description", content: "AI-powered school IT support and ticket management system." },
+      {
+        name: "description",
+        content: "School IT support and ticket management system.",
+      },
       { property: "og:title", content: "Smart IT Service Desk" },
-      { property: "og:description", content: "AI-powered school IT support and ticket management system." },
+      {
+        property: "og:description",
+        content: "School IT support and ticket management system.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -145,13 +149,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLang={lang}>
-        <DeskStoreProvider>
-          <AppShell>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </AppShell>
-          <Toaster position="top-center" />
-        </DeskStoreProvider>
+        <Outlet />
+        <Toaster position="top-center" />
       </I18nProvider>
     </QueryClientProvider>
   );

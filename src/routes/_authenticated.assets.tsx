@@ -9,19 +9,36 @@ import { ALL, FilterSelect } from "@/components/desk/FilterSelect";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { SearchInput } from "@/components/desk/SearchInput";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ASSET_CATEGORIES, DEPARTMENTS, lookup, useDesk } from "@/data/desk-store";
+import { filterAssets } from "@/lib/filters";
 import { useI18n } from "@/i18n/I18nProvider";
+import { hasPermission } from "@/lib/permissions";
+import { requirePermission } from "@/lib/require-permission";
 import { cn } from "@/lib/utils";
 import type { AssetStatus } from "@/types/desk";
 
-export const Route = createFileRoute("/assets")({
+export const Route = createFileRoute("/_authenticated/assets")({
+  beforeLoad: () => requirePermission("view_assets"),
   head: () => ({
     meta: [
       { title: "Assets · Smart IT Service Desk" },
-      { name: "description", content: "Virtual register of school laptops, displays, printers and network devices." },
+      {
+        name: "description",
+        content: "Virtual register of school laptops, displays, printers and network devices.",
+      },
       { property: "og:title", content: "Assets · Smart IT Service Desk" },
-      { property: "og:description", content: "Virtual register of school laptops, displays, printers and network devices." },
+      {
+        property: "og:description",
+        content: "Virtual register of school laptops, displays, printers and network devices.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -39,21 +56,14 @@ const CHIP_DOT: Record<AssetStatus, string> = {
 
 function AssetsPage() {
   const { t, l, fmtNumber } = useI18n();
-  const { assets, loading, error } = useDesk();
+  const { assets, loading, error, role } = useDesk();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const [status, setStatus] = useState(ALL);
   const [department, setDepartment] = useState(ALL);
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return assets.filter((a) => {
-      if (category !== ALL && a.categoryId !== category) return false;
-      if (status !== ALL && a.status !== status) return false;
-      if (department !== ALL && a.departmentId !== department) return false;
-      if (!q) return true;
-      return [a.tag, a.name, a.serialNumber, a.brand, a.model].some((v) => v.toLowerCase().includes(q));
-    });
+    return filterAssets(assets, { query, category, status, department });
   }, [assets, query, category, status, department]);
 
   const filtered = query || category !== ALL || status !== ALL || department !== ALL;
@@ -65,14 +75,16 @@ function AssetsPage() {
         title={t.assets.title}
         subtitle={t.assets.subtitle}
         actions={
-          <AddAssetDialog
-            trigger={
-              <Button>
-                <Plus aria-hidden />
-                {t.assets.add}
-              </Button>
-            }
-          />
+          hasPermission(role, "manage_assets") ? (
+            <AddAssetDialog
+              trigger={
+                <Button>
+                  <Plus aria-hidden />
+                  {t.assets.add}
+                </Button>
+              }
+            />
+          ) : undefined
         }
       />
 
@@ -94,7 +106,9 @@ function AssetsPage() {
           >
             <span className={cn("size-2 rounded-full", CHIP_DOT[s])} aria-hidden />
             {t.assetStatus[s]}
-            <span className="tabular font-semibold">{fmtNumber(assets.filter((a) => a.status === s).length)}</span>
+            <span className="tabular font-semibold">
+              {fmtNumber(assets.filter((a) => a.status === s).length)}
+            </span>
           </button>
         ))}
       </div>
@@ -140,7 +154,15 @@ function AssetsPage() {
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-card">
-        {loading ? <p role="status" className="p-8 text-center text-sm text-muted-foreground">{t.common.loading}</p> : error ? <p role="alert" className="p-8 text-center text-sm text-destructive">{error}</p> : rows.length === 0 ? (
+        {loading ? (
+          <p role="status" className="p-8 text-center text-sm text-muted-foreground">
+            {t.common.loading}
+          </p>
+        ) : error ? (
+          <p role="alert" className="p-8 text-center text-sm text-destructive">
+            {error}
+          </p>
+        ) : rows.length === 0 ? (
           <EmptyState />
         ) : (
           <>
@@ -163,16 +185,30 @@ function AssetsPage() {
                 <TableBody>
                   {rows.map((a) => (
                     <TableRow key={a.id}>
-                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs font-medium">{a.tag}</TableCell>
+                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs font-medium">
+                        {a.tag}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap font-medium">{a.name}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.assetCategory(a.categoryId)!.name)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {l(lookup.assetCategory(a.categoryId)?.name, t.common.unassignedReference)}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap">{a.brand}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{a.model}</TableCell>
-                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">{a.serialNumber}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.department(a.departmentId)!.name)}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.location(a.locationId)!.name)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {a.model}
+                      </TableCell>
+                      <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">
+                        {a.serialNumber}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {l(lookup.department(a.departmentId)?.name, t.common.unassignedReference)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {l(lookup.location(a.locationId)?.name, t.common.unassignedReference)}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {lookup.user(a.assignedUserId)?.name ?? <span className="text-muted-foreground">—</span>}
+                        {lookup.user(a.assignedUserId)?.name ?? (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <AssetStatusBadge status={a.status} />
@@ -192,17 +228,19 @@ function AssetsPage() {
                   <p className="font-medium">{a.name}</p>
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <dt className="text-muted-foreground">{c.category}</dt>
-                    <dd>{l(lookup.assetCategory(a.categoryId)!.name)}</dd>
-                    <dt className="text-muted-foreground">{c.brand} / {c.model}</dt>
+                    <dd>{l(lookup.assetCategory(a.categoryId)?.name, t.common.unassignedReference)}</dd>
+                    <dt className="text-muted-foreground">
+                      {c.brand} / {c.model}
+                    </dt>
                     <dd>
                       {a.brand} {a.model}
                     </dd>
                     <dt className="text-muted-foreground">{c.serial}</dt>
                     <dd className="ltr-text font-mono">{a.serialNumber}</dd>
                     <dt className="text-muted-foreground">{c.department}</dt>
-                    <dd>{l(lookup.department(a.departmentId)!.name)}</dd>
+                    <dd>{l(lookup.department(a.departmentId)?.name, t.common.unassignedReference)}</dd>
                     <dt className="text-muted-foreground">{c.location}</dt>
-                    <dd>{l(lookup.location(a.locationId)!.name)}</dd>
+                    <dd>{l(lookup.location(a.locationId)?.name, t.common.unassignedReference)}</dd>
                     <dt className="text-muted-foreground">{c.assignedUser}</dt>
                     <dd>{lookup.user(a.assignedUserId)?.name ?? "—"}</dd>
                   </dl>

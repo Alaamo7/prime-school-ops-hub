@@ -12,16 +12,20 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { DEPARTMENTS, lookup, TICKET_CATEGORIES, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
+import { compareValues, filterTickets, PRIORITY_RANK, STATUS_RANK } from "@/lib/filters";
 import { isOverdue } from "@/lib/ticket-rules";
 import type { Ticket, TicketPriority, TicketStatus } from "@/types/desk";
 
-export const Route = createFileRoute("/tickets/")({
+export const Route = createFileRoute("/_authenticated/tickets/")({
   head: () => ({
     meta: [
       { title: "Tickets · Smart IT Service Desk" },
       { name: "description", content: "Search, filter and sort all school IT support tickets." },
       { property: "og:title", content: "Tickets · Smart IT Service Desk" },
-      { property: "og:description", content: "Search, filter and sort all school IT support tickets." },
+      {
+        property: "og:description",
+        content: "Search, filter and sort all school IT support tickets.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,16 +33,24 @@ export const Route = createFileRoute("/tickets/")({
   component: TicketsPage,
 });
 
-type SortKey = "id" | "subject" | "requester" | "department" | "location" | "category" | "priority" | "status" | "assignee" | "created";
+type SortKey =
+  | "id"
+  | "subject"
+  | "requester"
+  | "department"
+  | "location"
+  | "category"
+  | "priority"
+  | "status"
+  | "assignee"
+  | "created";
 
-const PRIORITY_RANK: Record<TicketPriority, number> = { low: 0, medium: 1, high: 2, critical: 3 };
-const STATUS_RANK: Record<TicketStatus, number> = { open: 0, in_progress: 1, on_hold: 2, resolved: 3, closed: 4 };
-const STATUSES: TicketStatus[] = ["open", "in_progress", "on_hold", "resolved", "closed"];
+const STATUSES: TicketStatus[] = ["open", "in_progress", "pending", "resolved", "closed"];
 const PRIORITIES: TicketPriority[] = ["critical", "high", "medium", "low"];
 
 function TicketsPage() {
   const { t, l, fmtDate, lang } = useI18n();
-  const { tickets, loading, error } = useDesk();
+  const { tickets, users, directory, loading, error } = useDesk();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState(ALL);
   const [priority, setPriority] = useState(ALL);
@@ -56,39 +68,43 @@ function TicketsPage() {
   };
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
     const sortValue: Record<SortKey, (tk: Ticket) => string | number> = {
       id: (tk) => Number(tk.id.replace(/\D/g, "")),
       subject: (tk) => tk.subject.toLowerCase(),
-      requester: (tk) => lookup.user(tk.requesterId)?.name ?? "",
-      department: (tk) => l(lookup.department(tk.departmentId)!.name),
-      location: (tk) => l(lookup.location(tk.locationId)!.name),
-      category: (tk) => l(lookup.category(tk.categoryId)!.name),
+      requester: (tk) => lookup.user(tk.requesterId)?.name ?? lookup.name(tk.requesterId) ?? "",
+      department: (tk) => l(lookup.department(tk.departmentId)?.name, t.common.unassignedReference),
+      location: (tk) => l(lookup.location(tk.locationId)?.name, t.common.unassignedReference),
+      category: (tk) => l(lookup.category(tk.categoryId)?.name, t.common.unassignedReference),
       priority: (tk) => PRIORITY_RANK[tk.priority],
       status: (tk) => STATUS_RANK[tk.status],
-      assignee: (tk) => lookup.user(tk.assigneeId)?.name ?? "\uffff",
+      assignee: (tk) => lookup.user(tk.assigneeId)?.name ?? lookup.name(tk.assigneeId) ?? "",
       created: (tk) => tk.createdAt,
     };
     const get = sortValue[sortKey];
-    return tickets
-      .filter((tk) => {
-        if (status === "overdue" ? !isOverdue(tk) : status !== ALL && tk.status !== status) return false;
-        if (priority !== ALL && tk.priority !== priority) return false;
-        if (category !== ALL && tk.categoryId !== category) return false;
-        if (department !== ALL && tk.departmentId !== department) return false;
-        if (!q) return true;
-        const requester = lookup.user(tk.requesterId)?.name ?? "";
-        return [tk.id, tk.subject, requester].some((v) => v.toLowerCase().includes(q));
-      })
-      .sort((a, b) => {
-        const va = get(a);
-        const vb = get(b);
-        const cmp = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), lang);
-        return sortDir === "asc" ? cmp : -cmp;
-      });
-  }, [tickets, query, status, priority, category, department, sortKey, sortDir, l, lang]);
+    const requesterName = (id: string) => lookup.user(id)?.name ?? lookup.name(id) ?? "";
+    return filterTickets(
+      tickets,
+      { query, status, priority, category, department },
+      requesterName,
+    ).sort((a, b) => compareValues(get(a), get(b), sortDir, lang));
+  }, [
+    tickets,
+    users,
+    directory,
+    query,
+    status,
+    priority,
+    category,
+    department,
+    sortKey,
+    sortDir,
+    l,
+    lang,
+    t.common.unassignedReference,
+  ]);
 
-  const filtered = query || status !== ALL || priority !== ALL || category !== ALL || department !== ALL;
+  const filtered =
+    query || status !== ALL || priority !== ALL || category !== ALL || department !== ALL;
   const clear = () => {
     setQuery("");
     setStatus(ALL);
@@ -99,7 +115,14 @@ function TicketsPage() {
 
   const c = t.tickets.columns;
   const head = (key: SortKey, label: string, className?: string) => (
-    <SortHeader label={label} column={key} sortKey={sortKey} sortDir={sortDir} onSort={onSort} className={className} />
+    <SortHeader
+      label={label}
+      column={key}
+      sortKey={sortKey}
+      sortDir={sortDir}
+      onSort={onSort}
+      className={className}
+    />
   );
 
   return (
@@ -124,7 +147,10 @@ function TicketsPage() {
             label={t.tickets.filterStatus}
             value={status}
             onChange={setStatus}
-            options={[...STATUSES.map((s) => ({ value: s, label: t.status[s] })), { value: "overdue", label: t.status.overdue }]}
+            options={[
+              ...STATUSES.map((s) => ({ value: s, label: t.status[s] })),
+              { value: "overdue", label: t.status.overdue },
+            ]}
           />
           <FilterSelect
             label={t.tickets.filterPriority}
@@ -158,7 +184,15 @@ function TicketsPage() {
       </p>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-card">
-        {loading ? <p role="status" className="p-8 text-center text-sm text-muted-foreground">{t.common.loading}</p> : error ? <p role="alert" className="p-8 text-center text-sm text-destructive">{error}</p> : rows.length === 0 ? (
+        {loading ? (
+          <p role="status" className="p-8 text-center text-sm text-muted-foreground">
+            {t.common.loading}
+          </p>
+        ) : error ? (
+          <p role="alert" className="p-8 text-center text-sm text-destructive">
+            {error}
+          </p>
+        ) : rows.length === 0 ? (
           <EmptyState />
         ) : (
           <>
@@ -181,19 +215,33 @@ function TicketsPage() {
                 </TableHeader>
                 <TableBody>
                   {rows.map((tk) => {
-                    const assignee = lookup.user(tk.assigneeId);
+                    const assignee =
+                      lookup.user(tk.assigneeId)?.name ?? lookup.name(tk.assigneeId) ?? "";
                     return (
                       <TableRow key={tk.id}>
-                        <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">{tk.id}</TableCell>
+                        <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">
+                          {tk.id}
+                        </TableCell>
                         <TableCell className="max-w-[18rem]">
                           <p className="truncate font-medium" title={tk.subject}>
                             {tk.subject}
                           </p>
                         </TableCell>
-                        <TableCell className="whitespace-nowrap">{lookup.user(tk.requesterId)?.name}</TableCell>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.department(tk.departmentId)!.name)}</TableCell>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.location(tk.locationId)!.name)}</TableCell>
-                        <TableCell className="whitespace-nowrap text-muted-foreground">{l(lookup.category(tk.categoryId)!.name)}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {lookup.user(tk.requesterId)?.name ?? lookup.name(tk.requesterId) ?? ""}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {l(
+                            lookup.department(tk.departmentId)?.name,
+                            t.common.unassignedReference,
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {l(lookup.location(tk.locationId)?.name, t.common.unassignedReference)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {l(lookup.category(tk.categoryId)?.name, t.common.unassignedReference)}
+                        </TableCell>
                         <TableCell>
                           <PriorityBadge priority={tk.priority} />
                         </TableCell>
@@ -204,9 +252,17 @@ function TicketsPage() {
                           </div>
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {assignee ? assignee.name : <span className="text-muted-foreground italic">{t.common.unassigned}</span>}
+                          {assignee ? (
+                            assignee
+                          ) : (
+                            <span className="text-muted-foreground italic">
+                              {t.common.unassigned}
+                            </span>
+                          )}
                         </TableCell>
-                        <TableCell className="tabular whitespace-nowrap text-muted-foreground">{fmtDate(tk.createdAt)}</TableCell>
+                        <TableCell className="tabular whitespace-nowrap text-muted-foreground">
+                          {fmtDate(tk.createdAt)}
+                        </TableCell>
                       </TableRow>
                     );
                   })}
@@ -217,11 +273,14 @@ function TicketsPage() {
             {/* Mobile list */}
             <ul className="divide-y md:hidden">
               {rows.map((tk) => {
-                const assignee = lookup.user(tk.assigneeId);
+                const assignee =
+                  lookup.user(tk.assigneeId)?.name ?? lookup.name(tk.assigneeId) ?? "";
                 return (
                   <li key={tk.id} className="space-y-2 p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="ltr-text font-mono text-xs text-muted-foreground">{tk.id}</span>
+                      <span className="ltr-text font-mono text-xs text-muted-foreground">
+                        {tk.id}
+                      </span>
                       <PriorityBadge priority={tk.priority} />
                     </div>
                     <p className="font-medium leading-snug">{tk.subject}</p>
@@ -231,15 +290,23 @@ function TicketsPage() {
                     </div>
                     <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                       <dt className="text-muted-foreground">{c.requester}</dt>
-                      <dd>{lookup.user(tk.requesterId)?.name}</dd>
+                      <dd>
+                        {lookup.user(tk.requesterId)?.name ?? lookup.name(tk.requesterId) ?? ""}
+                      </dd>
                       <dt className="text-muted-foreground">{c.department}</dt>
-                      <dd>{l(lookup.department(tk.departmentId)!.name)}</dd>
+                      <dd>
+                        {l(lookup.department(tk.departmentId)?.name, t.common.unassignedReference)}
+                      </dd>
                       <dt className="text-muted-foreground">{c.location}</dt>
-                      <dd>{l(lookup.location(tk.locationId)!.name)}</dd>
+                      <dd>
+                        {l(lookup.location(tk.locationId)?.name, t.common.unassignedReference)}
+                      </dd>
                       <dt className="text-muted-foreground">{c.category}</dt>
-                      <dd>{l(lookup.category(tk.categoryId)!.name)}</dd>
+                      <dd>
+                        {l(lookup.category(tk.categoryId)?.name, t.common.unassignedReference)}
+                      </dd>
                       <dt className="text-muted-foreground">{c.assignee}</dt>
-                      <dd>{assignee ? assignee.name : t.common.unassigned}</dd>
+                      <dd>{assignee || t.common.unassigned}</dd>
                       <dt className="text-muted-foreground">{c.created}</dt>
                       <dd className="tabular">{fmtDate(tk.createdAt)}</dd>
                     </dl>

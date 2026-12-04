@@ -12,8 +12,8 @@ create table if not exists public.locations (
 );
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade, school_id uuid not null,
-  full_name text not null, email text not null, role text not null default 'requester'
-    check (role in ('admin','supervisor','technician','requester')),
+  full_name text not null, email text not null, role text not null default 'staff'
+    check (role in ('admin','it_manager','technician','staff')),
   department_id text references public.departments(id) on delete set null,
   job_title_en text not null default '', job_title_ar text not null default '', active boolean not null default true,
   created_at timestamptz not null default now(), unique (school_id, id)
@@ -33,7 +33,7 @@ create table if not exists public.tickets (
   requester_id uuid not null references public.profiles(id), department_id text not null references public.departments(id),
   location_id text not null references public.locations(id), category text not null,
   priority text not null check (priority in ('low','medium','high','critical')),
-  status text not null default 'open' check (status in ('open','in_progress','on_hold','resolved','closed')),
+  status text not null default 'open' check (status in ('open','in_progress','pending','resolved','closed')),
   assignee_id uuid references public.profiles(id) on delete set null, asset_id uuid references public.assets(id) on delete set null,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now(), due_at timestamptz not null,
   resolved_at timestamptz, unique (school_id, id)
@@ -65,7 +65,7 @@ create or replace function public.current_school_id() returns uuid language sql 
 $$;
 create or replace function public.can_view_ticket(target_ticket text) returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.tickets t where t.id=target_ticket and t.school_id=public.current_school_id()
-    and (public.current_role() in ('admin','supervisor') or t.requester_id=(select auth.uid()) or t.assignee_id=(select auth.uid())))
+    and (public.current_role() in ('admin','it_manager') or t.requester_id=(select auth.uid()) or t.assignee_id=(select auth.uid())))
 $$;
 create or replace function public.protect_profile_role() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -82,7 +82,7 @@ begin
   target_school := nullif(new.raw_app_meta_data ->> 'school_id','')::uuid;
   if target_school is null then raise exception 'Invite must set school_id in app_metadata'; end if;
   insert into public.profiles (id, school_id, full_name, email, role)
-    values (new.id, target_school, coalesce(new.raw_user_meta_data ->> 'full_name','New requester'), new.email, 'requester');
+    values (new.id, target_school, coalesce(new.raw_user_meta_data ->> 'full_name','New requester'), new.email, 'staff');
   return new;
 end $$;
 drop trigger if exists auth_user_profile_bootstrap on auth.users;
@@ -98,18 +98,18 @@ alter table public.ticket_history enable row level security;
 
 create policy "same school reference read" on public.departments for select to authenticated using (school_id=public.current_school_id());
 create policy "same school location read" on public.locations for select to authenticated using (school_id=public.current_school_id());
-create policy "same school profile read" on public.profiles for select to authenticated using (school_id=public.current_school_id() and (public.current_role() in ('admin','supervisor') or id=(select auth.uid())));
+create policy "same school profile read" on public.profiles for select to authenticated using (school_id=public.current_school_id() and (public.current_role() in ('admin','it_manager') or id=(select auth.uid())));
 create policy "same school asset read" on public.assets for select to authenticated using (school_id=public.current_school_id());
-create policy "authorized asset insert" on public.assets for insert to authenticated with check (school_id=public.current_school_id() and public.current_role() in ('admin','supervisor','technician'));
-create policy "authorized asset update" on public.assets for update to authenticated using (school_id=public.current_school_id() and public.current_role() in ('admin','supervisor','technician')) with check (school_id=public.current_school_id());
+create policy "authorized asset insert" on public.assets for insert to authenticated with check (school_id=public.current_school_id() and public.current_role() in ('admin','it_manager','technician'));
+create policy "authorized asset update" on public.assets for update to authenticated using (school_id=public.current_school_id() and public.current_role() in ('admin','it_manager','technician')) with check (school_id=public.current_school_id());
 create policy "school ticket read by role" on public.tickets for select to authenticated using (public.can_view_ticket(id));
 create policy "requester creates own ticket" on public.tickets for insert to authenticated with check (school_id=public.current_school_id() and requester_id=(select auth.uid()));
 create policy "admin manages profiles" on public.profiles for update to authenticated using (school_id=public.current_school_id() and public.current_role()='admin') with check (school_id=public.current_school_id());
-create policy "admin reads school profiles" on public.profiles for select to authenticated using (school_id=public.current_school_id() and public.current_role() in ('admin','supervisor'));
+create policy "admin reads school profiles" on public.profiles for select to authenticated using (school_id=public.current_school_id() and public.current_role() in ('admin','it_manager'));
 create policy "admin manages reference data" on public.departments for all to authenticated using (school_id=public.current_school_id() and public.current_role()='admin') with check (school_id=public.current_school_id() and public.current_role()='admin');
 create policy "admin manages locations" on public.locations for all to authenticated using (school_id=public.current_school_id() and public.current_role()='admin') with check (school_id=public.current_school_id() and public.current_role()='admin');
-create policy "staff updates ticket" on public.tickets for update to authenticated using (school_id=public.current_school_id() and (public.current_role() in ('admin','supervisor') or (public.current_role()='technician' and assignee_id=(select auth.uid())))) with check (school_id=public.current_school_id() and (public.current_role() in ('admin','supervisor') or assignee_id=(select auth.uid())));
-create policy "visible ticket comments read" on public.ticket_comments for select to authenticated using (public.can_view_ticket(ticket_id) and (not internal or public.current_role() in ('admin','supervisor','technician')));
+create policy "staff updates ticket" on public.tickets for update to authenticated using (school_id=public.current_school_id() and (public.current_role() in ('admin','it_manager') or (public.current_role()='technician' and assignee_id=(select auth.uid())))) with check (school_id=public.current_school_id() and (public.current_role() in ('admin','it_manager') or assignee_id=(select auth.uid())));
+create policy "visible ticket comments read" on public.ticket_comments for select to authenticated using (public.can_view_ticket(ticket_id) and (not internal or public.current_role() in ('admin','it_manager','technician')));
 create policy "visible ticket comment insert" on public.ticket_comments for insert to authenticated with check (author_id=(select auth.uid()) and public.can_view_ticket(ticket_id));
 create policy "visible ticket history read" on public.ticket_history for select to authenticated using (public.can_view_ticket(ticket_id));
 create policy "actor history insert" on public.ticket_history for insert to authenticated with check (actor_id=(select auth.uid()) and public.can_view_ticket(ticket_id));

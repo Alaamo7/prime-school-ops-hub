@@ -1,22 +1,27 @@
 import { Cell, Pie, PieChart } from "recharts";
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import type { Ticket, TicketPriority, TicketStatus } from "@/types/desk";
 
-const STATUS_ORDER: TicketStatus[] = ["open", "in_progress", "on_hold", "resolved", "closed"];
+const STATUS_ORDER: TicketStatus[] = ["open", "in_progress", "pending", "resolved", "closed"];
 const STATUS_COLOR: Record<TicketStatus, string> = {
   open: "var(--status-open)",
   in_progress: "var(--status-progress)",
-  on_hold: "var(--status-hold)",
+  pending: "var(--status-hold)",
   resolved: "var(--status-resolved)",
   closed: "var(--status-closed)",
 };
 const STATUS_SWATCH: Record<TicketStatus, string> = {
   open: "bg-status-open",
   in_progress: "bg-status-progress",
-  on_hold: "bg-status-hold",
+  pending: "bg-status-hold",
   resolved: "bg-status-resolved",
   closed: "bg-status-closed",
 };
@@ -29,7 +34,9 @@ export function StatusDonut({ tickets }: { tickets: Ticket[] }) {
     value: tickets.filter((tk) => tk.status === s).length,
     fill: STATUS_COLOR[s],
   }));
-  const config = Object.fromEntries(STATUS_ORDER.map((s) => [s, { label: t.status[s], color: STATUS_COLOR[s] }])) as ChartConfig;
+  const config = Object.fromEntries(
+    STATUS_ORDER.map((s) => [s, { label: t.status[s], color: STATUS_COLOR[s] }]),
+  ) as ChartConfig;
 
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row">
@@ -37,7 +44,16 @@ export function StatusDonut({ tickets }: { tickets: Ticket[] }) {
         <ChartContainer config={config} className="aspect-square w-44">
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent nameKey="key" hideLabel />} />
-            <Pie isAnimationActive={false} data={data} dataKey="value" nameKey="key" innerRadius={52} outerRadius={80} strokeWidth={2} stroke="var(--card)">
+            <Pie
+              isAnimationActive={false}
+              data={data}
+              dataKey="value"
+              nameKey="key"
+              innerRadius={52}
+              outerRadius={80}
+              strokeWidth={2}
+              stroke="var(--card)"
+            >
               {data.map((d) => (
                 <Cell key={d.key} fill={d.fill} />
               ))}
@@ -76,7 +92,10 @@ const PRIORITY_BAR: Record<TicketPriority, string> = {
 
 export function PriorityBars({ tickets }: { tickets: Ticket[] }) {
   const { t, fmtNumber } = useI18n();
-  const max = Math.max(1, ...PRIORITY_ORDER.map((p) => tickets.filter((tk) => tk.priority === p).length));
+  const max = Math.max(
+    1,
+    ...PRIORITY_ORDER.map((p) => tickets.filter((tk) => tk.priority === p).length),
+  );
   return (
     <ul className="space-y-4">
       {PRIORITY_ORDER.map((p) => {
@@ -91,7 +110,10 @@ export function PriorityBars({ tickets }: { tickets: Ticket[] }) {
               </span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-muted" role="presentation">
-              <div className={cn("h-full rounded-full", PRIORITY_BAR[p])} style={{ width: `${(count / max) * 100}%` }} />
+              <div
+                className={cn("h-full rounded-full", PRIORITY_BAR[p])}
+                style={{ width: `${(count / max) * 100}%` }}
+              />
             </div>
           </li>
         );

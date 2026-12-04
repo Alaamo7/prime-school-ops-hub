@@ -10,7 +10,7 @@ const base =
 const STATUS_TONE: Record<TicketStatus | "overdue", string> = {
   open: "bg-status-open/10 text-status-open ring-status-open/25",
   in_progress: "bg-status-progress/10 text-status-progress ring-status-progress/25",
-  on_hold: "bg-status-hold/10 text-status-hold ring-status-hold/25",
+  pending: "bg-status-hold/10 text-status-hold ring-status-hold/25",
   resolved: "bg-status-resolved/10 text-status-resolved ring-status-resolved/25",
   closed: "bg-status-closed/10 text-status-closed ring-status-closed/25",
   overdue: "bg-status-overdue/10 text-status-overdue ring-status-overdue/30",
@@ -19,7 +19,7 @@ const STATUS_TONE: Record<TicketStatus | "overdue", string> = {
 const DOT: Record<TicketStatus, string> = {
   open: "bg-status-open",
   in_progress: "bg-status-progress",
-  on_hold: "bg-status-hold",
+  pending: "bg-status-hold",
   resolved: "bg-status-resolved",
   closed: "bg-status-closed",
 };
@@ -56,7 +56,12 @@ export function PriorityBadge({ priority }: { priority: TicketPriority }) {
   const { t } = useI18n();
   const level = PRIORITY_BARS[priority];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium", PRIORITY_TONE[priority])}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium",
+        PRIORITY_TONE[priority],
+      )}
+    >
       <span className="flex h-3 items-end gap-px" aria-hidden>
         {[1, 2, 3, 4].map((i) => (
           <span
@@ -85,9 +90,9 @@ export function AssetStatusBadge({ status }: { status: AssetStatus }) {
 
 const ROLE_TONE: Record<Role, string> = {
   admin: "bg-primary/10 text-primary ring-primary/25",
-  supervisor: STATUS_TONE.in_progress,
+  it_manager: STATUS_TONE.in_progress,
   technician: STATUS_TONE.open,
-  requester: STATUS_TONE.closed,
+  staff: STATUS_TONE.closed,
 };
 
 export function RoleBadge({ role }: { role: Role }) {

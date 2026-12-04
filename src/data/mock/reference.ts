@@ -26,16 +26,24 @@ export const DEPARTMENTS: Department[] = [
   { id: "dev-science", name: { en: "Science", ar: "العلوم" } },
 ];
 
-export const LOCATIONS: Location[] = [{ id: "dev-lab", name: { en: "Development Lab", ar: "معمل التطوير" } }];
+export const LOCATIONS: Location[] = [
+  { id: "dev-lab", name: { en: "Development Lab", ar: "معمل التطوير" } },
+];
 
 export const TICKET_CATEGORIES: TicketCategory[] = [
-  { id: "hardware", name: { en: "Hardware", ar: "الأجهزة" } }, { id: "software", name: { en: "Software", ar: "البرمجيات" } },
-  { id: "network", name: { en: "Network & Wi-Fi", ar: "الشبكة والواي فاي" } }, { id: "printing", name: { en: "Printing", ar: "الطباعة" } },
-  { id: "accounts", name: { en: "Accounts & Access", ar: "الحسابات والصلاحيات" } }, { id: "classroom", name: { en: "Classroom Technology", ar: "تقنيات الفصول" } },
+  { id: "hardware", name: { en: "Hardware", ar: "الأجهزة" } },
+  { id: "software", name: { en: "Software", ar: "البرمجيات" } },
+  { id: "network", name: { en: "Network & Wi-Fi", ar: "الشبكة والواي فاي" } },
+  { id: "printing", name: { en: "Printing", ar: "الطباعة" } },
+  { id: "accounts", name: { en: "Accounts & Access", ar: "الحسابات والصلاحيات" } },
+  { id: "classroom", name: { en: "Classroom Technology", ar: "تقنيات الفصول" } },
 ];
 
 export const ASSET_CATEGORIES: AssetCategory[] = [
-  { id: "laptop", name: { en: "Laptop", ar: "حاسب محمول" } }, { id: "desktop", name: { en: "Desktop", ar: "حاسب مكتبي" } },
-  { id: "projector", name: { en: "Projector", ar: "جهاز عرض" } }, { id: "display", name: { en: "Interactive Display", ar: "شاشة تفاعلية" } },
-  { id: "printer", name: { en: "Printer", ar: "طابعة" } }, { id: "tablet", name: { en: "Tablet", ar: "جهاز لوحي" } },
+  { id: "laptop", name: { en: "Laptop", ar: "حاسب محمول" } },
+  { id: "desktop", name: { en: "Desktop", ar: "حاسب مكتبي" } },
+  { id: "projector", name: { en: "Projector", ar: "جهاز عرض" } },
+  { id: "display", name: { en: "Interactive Display", ar: "شاشة تفاعلية" } },
+  { id: "printer", name: { en: "Printer", ar: "طابعة" } },
+  { id: "tablet", name: { en: "Tablet", ar: "جهاز لوحي" } },
 ];

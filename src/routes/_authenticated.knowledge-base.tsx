@@ -6,20 +6,32 @@ import { EmptyState } from "@/components/desk/EmptyState";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { SearchInput } from "@/components/desk/SearchInput";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { lookup, TICKET_CATEGORIES } from "@/data/desk-store";
 import { KB_ARTICLES } from "@/data/mock/knowledge";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import type { KbArticle } from "@/types/desk";
 
-export const Route = createFileRoute("/knowledge-base")({
+export const Route = createFileRoute("/_authenticated/knowledge-base")({
   head: () => ({
     meta: [
       { title: "Knowledge Base · Smart IT Service Desk" },
-      { name: "description", content: "Self-help guides for common school IT issues in English and Arabic." },
+      {
+        name: "description",
+        content: "Self-help guides for common school IT issues in English and Arabic.",
+      },
       { property: "og:title", content: "Knowledge Base · Smart IT Service Desk" },
-      { property: "og:description", content: "Self-help guides for common school IT issues in English and Arabic." },
+      {
+        property: "og:description",
+        content: "Self-help guides for common school IT issues in English and Arabic.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,7 +52,9 @@ function KnowledgeBasePage() {
     return KB_ARTICLES.filter((a) => {
       if (topic && a.categoryId !== topic) return false;
       if (!q) return true;
-      return [a.title.en, a.title.ar, a.summary.en, a.summary.ar].some((v) => v.toLowerCase().includes(q));
+      return [a.title.en, a.title.ar, a.summary.en, a.summary.ar].some((v) =>
+        v.toLowerCase().includes(q),
+      );
     }).sort((a, b) => b.views - a.views);
   }, [query, topic]);
 
@@ -51,7 +65,10 @@ function KnowledgeBasePage() {
       <div className="mb-5 space-y-3">
         <SearchInput value={query} onChange={setQuery} placeholder={t.kb.searchPlaceholder} />
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.tickets.filterCategory}>
-          {[{ id: null, label: t.kb.allTopics }, ...topics.map((c) => ({ id: c.id, label: l(c.name) }))].map((c) => (
+          {[
+            { id: null, label: t.kb.allTopics },
+            ...topics.map((c) => ({ id: c.id, label: l(c.name) })),
+          ].map((c) => (
             <button
               key={c.id ?? "all"}
               type="button"
@@ -59,7 +76,8 @@ function KnowledgeBasePage() {
               onClick={() => setTopic(c.id)}
               className={cn(
                 "rounded-full border bg-card px-3 py-1 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                topic === c.id && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+                topic === c.id &&
+                  "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
               )}
             >
               {c.label}
@@ -83,7 +101,7 @@ function KnowledgeBasePage() {
             >
               <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
                 <BookOpen className="size-3" aria-hidden />
-                {l(lookup.category(a.categoryId)!.name)}
+                {l(lookup.category(a.categoryId)?.name, t.common.unassignedReference)}
               </span>
               <h2 className="font-semibold leading-snug group-hover:text-primary">{l(a.title)}</h2>
               <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{l(a.summary)}</p>

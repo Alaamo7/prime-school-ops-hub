@@ -5,3 +5,18 @@
 - [x] Reports and Settings pages
 - [x] Rename school to Prime International School / مدرسة برايم الدولية
 - [x] Verify in browser (EN + AR, desktop + mobile)
+
+## Supabase stabilization
+
+- [x] Filter navigation and guard restricted pages using the existing permission matrix
+- [x] Apply the supplied ticket-participant directory migration and repair ticket name lookups
+- [x] Run the full regression suite, verify the build, and commit on the stabilization branch
+
+- [x] Repair fail-closed Auth lifecycle provisioning; run isolated SQL regressions and existing tests, verify automatic build, and commit without creating users
+- [x] Fix missing/unknown department and sibling reference lookups with bilingual Unassigned fallback; run rendering regressions without changing requester mapping or navigation
+
+- [x] Protect app routes while keeping login public; run routing and role regression tests and verify the automatic build
+
+- [x] Apply unseeded service desk migration with four roles and school-scoped RLS
+- [x] Configure and verify the requested public environment values
+- [x] Verify schema, grants, security findings and focused tests; report exact results
