@@ -39,6 +39,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { DeskStoreProvider, lookup, useDesk } from "@/data/desk-store";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import { Route as AssetsRoute } from "@/routes/_authenticated.assets";
 import { Route } from "@/routes/_authenticated.tickets.index";
 
 const person = (id: string, name: string, role: Role): User => ({
@@ -97,13 +98,13 @@ afterEach(cleanup);
 
 describe("Permission-based sidebar", () => {
   it.each([
-    { role: "staff", reports: false, users: false, settings: false },
-    { role: "technician", reports: false, users: false, settings: false },
-    { role: "it_manager", reports: true, users: true, settings: false },
-    { role: "admin", reports: true, users: true, settings: true },
+    { role: "staff", reports: false, users: false, settings: false, assets: false },
+    { role: "technician", reports: false, users: false, settings: false, assets: true },
+    { role: "it_manager", reports: true, users: true, settings: false, assets: true },
+    { role: "admin", reports: true, users: true, settings: true, assets: true },
   ] as const)(
     "shows the permitted navigation for $role",
-    async ({ role, reports, users, settings }) => {
+    async ({ role, reports, users, settings, assets }) => {
       state.profile = person("caller", "Caller", role);
       mount(
         <SidebarProvider>
@@ -119,12 +120,36 @@ describe("Permission-based sidebar", () => {
       ] as const) {
         expect(Boolean(screen.queryByRole("link", { name: label }))).toBe(visible);
       }
-      expect(screen.getByRole("link", { name: "Assets" })).toBeInTheDocument();
+      expect(Boolean(screen.queryByRole("link", { name: "Assets" }))).toBe(assets);
       expect(screen.getByRole("link", { name: "Tickets" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
       expect(Boolean(screen.queryByText("Administration"))).toBe(reports || users || settings);
     },
   );
+});
+
+describe("Assets permission", () => {
+  it.each([
+    { role: "staff", visible: false },
+    { role: "technician", visible: true },
+  ] as const)(
+    "shows the Assets nav item for $role only when view_assets is granted",
+    async ({ role, visible }) => {
+      state.profile = person("caller", "Caller", role);
+      mount(
+        <SidebarProvider>
+          <AppSidebar />
+          <RoleReadout />
+        </SidebarProvider>,
+      );
+      await waitFor(() => expect(screen.getByLabelText("Current role")).toHaveTextContent(role));
+      expect(Boolean(screen.queryByRole("link", { name: "Assets" }))).toBe(visible);
+    },
+  );
+
+  it("declares the view_assets guard on the assets route", () => {
+    expect(typeof AssetsRoute.options.beforeLoad).toBe("function");
+  });
 });
 
 describe("Ticket participant name rendering", () => {

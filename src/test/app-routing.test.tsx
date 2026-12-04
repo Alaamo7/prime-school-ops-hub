@@ -98,10 +98,21 @@ describe("App routing", () => {
     expect((await openPage("/reports")).state.location.pathname).toBe("/login");
   });
 
-  it.each(["/users", "/settings", "/reports"])("redirects staff from %s to /", async (path) => {
+  it.each(["/users", "/settings", "/reports", "/assets"])(
+    "redirects staff from %s to /",
+    async (path) => {
+      auth.session = { access_token: "test-session" };
+      auth.role = "staff";
+      expect((await openPage(path)).state.location.pathname).toBe("/");
+    },
+  );
+
+  it("allows a technician to load /assets", async () => {
     auth.session = { access_token: "test-session" };
-    auth.role = "staff";
-    expect((await openPage(path)).state.location.pathname).toBe("/");
+    auth.role = "technician";
+    const router = await openPage("/assets");
+    expect(router.state.location.pathname).toBe("/assets");
+    expect(router.state.matches.at(-1)?.status).toBe("success");
   });
 
   it.each(["/reports", "/users"])("allows IT Manager to load %s", async (path) => {

@@ -53,7 +53,7 @@ const GROUPS: { label: keyof Dict["nav"]; items: NavItem[] }[] = [
   {
     label: "groupResources",
     items: [
-      { to: "/assets", label: "assets", icon: MonitorSmartphone },
+      { to: "/assets", label: "assets", icon: MonitorSmartphone, permission: "view_assets" },
       { to: "/knowledge-base", label: "knowledgeBase", icon: BookOpen },
     ],
   },

@@ -20,10 +20,13 @@ import {
 import { ASSET_CATEGORIES, DEPARTMENTS, lookup, useDesk } from "@/data/desk-store";
 import { filterAssets } from "@/lib/filters";
 import { useI18n } from "@/i18n/I18nProvider";
+import { hasPermission } from "@/lib/permissions";
+import { requirePermission } from "@/lib/require-permission";
 import { cn } from "@/lib/utils";
 import type { AssetStatus } from "@/types/desk";
 
 export const Route = createFileRoute("/_authenticated/assets")({
+  beforeLoad: () => requirePermission("view_assets"),
   head: () => ({
     meta: [
       { title: "Assets · Smart IT Service Desk" },
@@ -53,7 +56,7 @@ const CHIP_DOT: Record<AssetStatus, string> = {
 
 function AssetsPage() {
   const { t, l, fmtNumber } = useI18n();
-  const { assets, loading, error } = useDesk();
+  const { assets, loading, error, role } = useDesk();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const [status, setStatus] = useState(ALL);
@@ -72,14 +75,16 @@ function AssetsPage() {
         title={t.assets.title}
         subtitle={t.assets.subtitle}
         actions={
-          <AddAssetDialog
-            trigger={
-              <Button>
-                <Plus aria-hidden />
-                {t.assets.add}
-              </Button>
-            }
-          />
+          hasPermission(role, "manage_assets") ? (
+            <AddAssetDialog
+              trigger={
+                <Button>
+                  <Plus aria-hidden />
+                  {t.assets.add}
+                </Button>
+              }
+            />
+          ) : undefined
         }
       />
 
