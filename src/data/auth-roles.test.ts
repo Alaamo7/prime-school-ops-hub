@@ -9,10 +9,12 @@ const state = vi.hoisted(() => ({
   signOut: vi.fn(async () => ({ error: null })),
 }));
 
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => ({
-    validator: () => ({ handler: (handler: (input: unknown) => unknown) => handler }),
-  }),
+  createServerFn: () => {
+    const chain = { middleware: () => chain, validator: () => chain, handler: (handler: (input: unknown) => unknown) => handler };
+    return chain;
+  },
 }));
 
 vi.mock("./supabase", () => {

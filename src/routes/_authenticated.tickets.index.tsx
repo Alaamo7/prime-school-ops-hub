@@ -220,11 +220,11 @@ function TicketsPage() {
                     return (
                       <TableRow key={tk.id}>
                         <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">
-                          {tk.id}
+                          <Link to="/tickets/$ticketId" params={{ ticketId: tk.id }} className="hover:underline">{tk.id}</Link>
                         </TableCell>
                         <TableCell className="max-w-[18rem]">
                           <p className="truncate font-medium" title={tk.subject}>
-                            {tk.subject}
+                            <Link to="/tickets/$ticketId" params={{ ticketId: tk.id }} className="hover:underline">{tk.subject}</Link>
                           </p>
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
@@ -279,11 +279,11 @@ function TicketsPage() {
                   <li key={tk.id} className="space-y-2 p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="ltr-text font-mono text-xs text-muted-foreground">
-                        {tk.id}
+                        <Link to="/tickets/$ticketId" params={{ ticketId: tk.id }}>{tk.id}</Link>
                       </span>
                       <PriorityBadge priority={tk.priority} />
                     </div>
-                    <p className="font-medium leading-snug">{tk.subject}</p>
+                    <p className="font-medium leading-snug"><Link to="/tickets/$ticketId" params={{ ticketId: tk.id }}>{tk.subject}</Link></p>
                     <div className="flex flex-wrap gap-1">
                       <StatusBadge status={tk.status} />
                       {isOverdue(tk) && <OverdueBadge />}

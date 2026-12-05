@@ -36,7 +36,7 @@ use the editor.
 - All UI text lives in `src/i18n/en.ts` + `src/i18n/ar.ts` (ar typed as `Dict`); read via `useI18n()`. Why: every label must exist in both languages.
 - Layout uses logical Tailwind utilities (`ms-/me-/ps-/pe-/start-/end-/text-start`), never left/right, and `I18nProvider` sets `<html dir>` + Radix `DirectionProvider`. Why: Arabic must render true RTL.
 - Dates/times format through `useI18n()` helpers with the school's fixed time zone. Why: SSR and browser must render identical text.
-- Pages read and write data only through `useDesk()` in `src/data/desk-store.tsx` (in-memory, seeded from `src/data/mock` using the root loader's `seedTime`). Why: swapping to a real database later only touches the store.
+- Pages read and write service desk records through `useDesk()`; ticket detail and mutations call authenticated server functions with bearer middleware. Why: keep persistence and authorization centralized without exposing privileged clients.
 - Never read the clock or randomness at module scope; take time from a loader/handler. Why: on Cloudflare Workers `Date.now()` is 0 outside a request (dates became 1970) and SSR/browser must match.
 - The language choice is stored in the `itsd_lang` cookie and read by the root loader, which sets `<html lang dir>` on the server. Why: Arabic must render RTL from the first paint.
 - Domain types in `src/types/desk.ts` carry `schoolId` on school-owned records. Why: future multi-school support.
@@ -48,3 +48,4 @@ use the editor.
 - Keep app pages under the client-only `_authenticated` layout, using the existing Supabase session check before mounting the desk store and AppShell; keep `/login` public. Why: browser sessions are unavailable during SSR and signed-out visitors must not see protected pages or their sidebar.
 - Restricted pages share a session/profile permission guard; sidebar filtering uses the same unchanged permission matrix. Why: hidden navigation must not permit direct URL access.
 - Populate ticket name lookups from store users and the school-scoped participant directory before rendering children. Why: restricted roles need display names without access to other profile fields.
+- Ticket transitions share tested rules between UI and server; updates compare the persisted version and assignment, and timelines use only existing timestamps. Why: prevent stale writes and avoid inventing audit history or schema fields.

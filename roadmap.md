@@ -1,5 +1,11 @@
 # Roadmap
 
+## Existing-schema ticket workflow
+- [ ] Add guarded ticket details, assignment and status actions using existing columns
+- [ ] Link ticket rows and show live dashboard/report aggregates
+- [ ] Test transitions, permissions and save/read-back flows; verify automatic production build
+- [ ] Verify signed-in browser flow (blocked: user-managed Supabase cannot mint a verification session)
+
 - [x] Design system, bilingual (EN/AR, RTL) layout, sidebar, sample data
 - [x] Dashboard, Tickets, Create Ticket, Assets, Knowledge Base, User Management
 - [x] Reports and Settings pages

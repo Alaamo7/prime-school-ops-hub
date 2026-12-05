@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { User, Role } from "@/types/desk";
-import { computeDueAt } from "@/lib/ticket-rules";
+import { computeDueAt, canViewTicket, canAssignTicket, transitionPatch } from "@/lib/ticket-rules";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { getSupabaseForAccessToken } from "./supabase";
 import { hasPermission, ROLES } from "@/lib/permissions";
 import type { NewTicketInput, NewAssetInput } from "./desk-store";
@@ -244,4 +247,110 @@ export const createAssetRecord = createServerFn({ method: "POST" })
       .single();
     if (error) throw error;
     return row;
+  });
+
+export type TicketPerson = { id: string; name: string; email: string | null };
+export type TicketDetailRecord = {
+  ticket: UserTicket;
+  requester: TicketPerson | null;
+  assignee: TicketPerson | null;
+  asset: UserAsset | null;
+  technicians: TicketPerson[];
+  callerId: string;
+  role: Role;
+};
+
+async function ticketAccess(supabase: SupabaseClient<Database>, userId: string, ticketId: string) {
+  const [profileResult, roleResult, ticketResult] = await Promise.all([
+    supabase.from("profiles").select("id,school_id,active").eq("id", userId).single(),
+    supabase.from("user_roles").select("role").eq("user_id", userId).single(),
+    supabase.from("tickets").select("*").eq("id", ticketId).single(),
+  ]);
+  const profile = profileResult.data;
+  const role = roleResult.data?.role;
+  const ticket = ticketResult.data;
+  if (profileResult.error || roleResult.error || ticketResult.error || !profile?.active || !role || !ticket ||
+      profile.school_id !== ticket.school_id || !canViewTicket(role, userId, {
+        requesterId: ticket.requester_id, assigneeId: ticket.assignee_id,
+      })) throw new Error("Ticket not found or access denied.");
+  return { ticket: ticket as UserTicket, role, schoolId: profile.school_id };
+}
+
+export const loadTicketRecord = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ ticketId: z.string().min(1) }))
+  .handler(async ({ data, context }): Promise<TicketDetailRecord> => {
+    const { supabase, userId } = context;
+    const { ticket, role, schoolId } = await ticketAccess(supabase, userId, data.ticketId);
+    const ids = [ticket.requester_id, ...(ticket.assignee_id ? [ticket.assignee_id] : [])];
+    const [peopleResult, namesResult, assetResult] = await Promise.all([
+      supabase.from("profiles").select("id,full_name,email").eq("school_id", schoolId).in("id", ids),
+      supabase.rpc("ticket_participant_names"),
+      ticket.asset_id ? supabase.from("assets").select("*").eq("id", ticket.asset_id).eq("school_id", schoolId).single() : Promise.resolve({ data: null, error: null }),
+    ]);
+    if (peopleResult.error || namesResult.error || assetResult.error) throw new Error("Could not load ticket references.");
+    // The existing profile policies hide other people's emails from restricted roles.
+    // Keep that boundary: use the name-only RPC without inventing an email or bypassing RLS.
+    const person = (id: string | null): TicketPerson | null => {
+      if (!id) return null;
+      const profile = peopleResult.data?.find((p) => p.id === id);
+      const name = profile?.full_name ?? namesResult.data?.find((p) => p.user_id === id)?.full_name;
+      return name ? { id, name, email: profile?.email ?? null } : null;
+    };
+    const technicians: TicketPerson[] = [];
+    if (canAssignTicket(role)) {
+      const [profiles, roles] = await Promise.all([
+        supabase.from("profiles").select("id,full_name,email").eq("school_id", schoolId).eq("active", true).order("full_name"),
+        supabase.from("user_roles").select("user_id,role").eq("role", "technician"),
+      ]);
+      if (profiles.error || roles.error) throw new Error("Could not load technicians.");
+      const technicianIds = new Set((roles.data ?? []).map((r) => r.user_id));
+      for (const profile of profiles.data ?? []) {
+        let technician = technicianIds.has(profile.id);
+        // IT Managers cannot SELECT other role rows; the existing school-scoped helper can check them.
+        if (!technician && role === "it_manager") {
+          const result = await supabase.rpc("has_role", { _user_id: profile.id, _role: "technician" });
+          if (result.error) throw new Error("Could not verify technician role.");
+          technician = result.data;
+        }
+        if (technician) technicians.push({ id: profile.id, name: profile.full_name, email: profile.email });
+      }
+    }
+    return { ticket, requester: person(ticket.requester_id), assignee: person(ticket.assignee_id),
+      asset: assetResult.data as UserAsset | null, technicians, callerId: userId, role };
+  });
+
+export const updateTicketRecord = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({
+    ticketId: z.string().min(1), expectedUpdatedAt: z.string().datetime({ offset: true }),
+    action: z.discriminatedUnion("type", [
+      z.object({ type: z.literal("assign"), technicianId: z.string().uuid() }),
+      z.object({ type: z.literal("status"), status: z.enum(["in_progress", "pending", "resolved", "closed"]) }),
+    ]),
+  }))
+  .handler(async ({ data, context }): Promise<UserTicket> => {
+    const { supabase, userId } = context;
+    const { ticket, role, schoolId } = await ticketAccess(supabase, userId, data.ticketId);
+    const now = new Date().toISOString();
+    let patch: { status: UserTicket["status"]; assignee_id?: string; resolved_at?: string | null; updated_at: string };
+    if (data.action.type === "assign") {
+      if (!canAssignTicket(role)) throw new Error("You cannot assign tickets.");
+      const [profile, technicianRole] = await Promise.all([
+        supabase.from("profiles").select("id").eq("id", data.action.technicianId).eq("school_id", schoolId).eq("active", true).single(),
+        supabase.rpc("has_role", { _user_id: data.action.technicianId, _role: "technician" }),
+      ]);
+      if (profile.error || !profile.data || technicianRole.error || !technicianRole.data) throw new Error("Choose an active technician in this school.");
+      patch = { assignee_id: data.action.technicianId, status: ticket.status === "open" ? "in_progress" : ticket.status, updated_at: now };
+    } else {
+      patch = transitionPatch(role, userId, { status: ticket.status, assigneeId: ticket.assignee_id, resolvedAt: ticket.resolved_at }, data.action.status, now);
+    }
+    // Compare both version and assignment: a stale tab must not overwrite a reassignment/status change.
+    let query = supabase.from("tickets").update(patch).eq("id", ticket.id).eq("school_id", schoolId)
+      .eq("updated_at", data.expectedUpdatedAt).eq("status", ticket.status);
+    query = ticket.assignee_id ? query.eq("assignee_id", ticket.assignee_id) : query.is("assignee_id", null);
+    const result = await query.select("*").maybeSingle();
+    if (result.error) throw new Error("Could not save the ticket.");
+    if (!result.data) throw new Error("Ticket changed. Reload it before trying again.");
+    return result.data as UserTicket;
   });

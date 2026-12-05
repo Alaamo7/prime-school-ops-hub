@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Gauge, Timer } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Gauge, Timer } from "lucide-react";
+import { summarizeTickets } from "@/lib/ticket-rules";
+import { StatusDonut } from "@/components/desk/TicketDistributions";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { PageHeader } from "@/components/desk/PageHeader";
@@ -63,6 +65,7 @@ function ReportsPage() {
   const sla = slaCompliancePct(tickets);
   const avgHours = avgResolutionHours(tickets);
   const rate = resolutionRatePct(tickets);
+  const summary = summarizeTickets(tickets);
 
   // Counts come only from the tickets in the store. Month boundaries follow the school's time zone.
   const monthly = monthlyVolume(tickets, new Date(), SCHOOL.timeZone).map((m) => {
@@ -75,7 +78,7 @@ function ReportsPage() {
   } satisfies ChartConfig;
 
   const byCategory = countByCategory(tickets, TICKET_CATEGORIES).map((c) => ({
-    name: l(TICKET_CATEGORIES.find((x) => x.id === c.id)!.name),
+    name: l(TICKET_CATEGORIES.find((x) => x.id === c.id)?.name, t.common.unassignedReference),
     count: c.count,
   }));
   const categoryConfig = {
@@ -96,7 +99,7 @@ function ReportsPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label={t.reports.slaCompliance}
           value={`${fmtNumber(sla)}%`}
@@ -118,7 +121,9 @@ function ReportsPage() {
           icon={CheckCircle2}
           tone="resolved"
         />
+        <StatCard label={t.dashboard.overdue} value={fmtNumber(summary.overdue)} hint={t.dashboard.overdueHint} icon={AlertTriangle} tone="overdue" />
       </div>
+      <Panel title={t.dashboard.statusDistribution} className="mt-6"><StatusDonut tickets={tickets} /></Panel>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel title={t.reports.monthlyVolume}>

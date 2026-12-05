@@ -120,6 +120,15 @@ export const ar: Dict = {
     filterDepartment: "القسم",
     showing: (n: number, total: number) => `عرض ${n} من ${total} تذكرة`,
   },
+  ticketDetail: {
+    title: "تفاصيل التذكرة", back: "العودة إلى التذاكر", description: "الوصف",
+    asset: "الأصل المرتبط", email: "البريد الإلكتروني", updated: "آخر تحديث", created: "تاريخ الإنشاء",
+    resolved: "تاريخ الحل", due: "موعد الاستحقاق", timeline: "الخط الزمني للتذكرة", assign: "إسناد",
+    technician: "الفني", chooseTechnician: "اختر فنيًا", noTechnicians: "لا يوجد فنيون نشطون",
+    unavailable: "غير متاح", notFound: "التذكرة غير موجودة أو غير مسموح بالوصول إليها", retry: "إعادة المحاولة",
+    saveError: "تعذر حفظ التذكرة. يرجى إعادة المحاولة.", saved: "تم تحديث التذكرة",
+    actions: { in_progress: "بدء / استئناف", pending: "تعيين قيد الانتظار", resolved: "حل التذكرة", closed: "إغلاق التذكرة" },
+  },
   createTicket: {
     title: "إنشاء تذكرة",
     subtitle: "صف المشكلة ليتمكن فريق تقنية المعلومات من المساعدة بسرعة.",

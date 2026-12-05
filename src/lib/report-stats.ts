@@ -9,7 +9,9 @@ export function parseMonthKey(key: string): [number, number] {
 }
 
 /** Tickets that have a resolution time (resolved or closed). */
-const completed = (tickets: Ticket[]) => tickets.filter((t) => t.resolvedAt !== null);
+const completed = (tickets: Ticket[]) => tickets.filter((t) =>
+  (t.status === "resolved" || t.status === "closed") && t.resolvedAt !== null,
+);
 
 /** Percentage (0-100) of completed tickets resolved by their due date. 0 when none are completed. */
 export function slaCompliancePct(tickets: Ticket[]): number {
@@ -59,7 +61,7 @@ export function technicianStats(
       const resolved = completed(mine);
       return {
         user,
-        active: mine.filter((t) => !t.resolvedAt).length,
+        active: mine.filter((t) => t.status !== "resolved" && t.status !== "closed").length,
         overdue: mine.filter((t) => isOverdue(t, now)).length,
         resolved: resolved.length,
         avg: resolved.length ? avgResolutionHours(resolved) : null,

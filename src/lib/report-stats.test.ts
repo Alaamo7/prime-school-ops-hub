@@ -62,6 +62,13 @@ describe("report statistics", () => {
     expect(resolutionRatePct(tickets)).toBe(50);
   });
 
+  it("ignores a stale resolved_at on an active ticket for SLA and averages", () => {
+    const tickets = [tk({ status: "in_progress", resolvedAt: "2026-11-10T10:00:00Z" }), tk({ status: "closed", resolvedAt: "2026-11-10T14:00:00Z" })];
+    expect(avgResolutionHours(tickets)).toBe(6);
+    expect(slaCompliancePct(tickets)).toBe(100);
+    expect(resolutionRatePct(tickets)).toBe(50);
+  });
+
   it("count tickets per category, most frequent first", () => {
     const tickets = [
       tk({ categoryId: "network" }),

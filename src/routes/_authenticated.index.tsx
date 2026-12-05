@@ -27,6 +27,7 @@ import {
 import { lookup, useDesk } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import { isOverdue, summarizeTickets } from "@/lib/ticket-rules";
+import { avgResolutionHours, slaCompliancePct } from "@/lib/report-stats";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -120,6 +121,11 @@ function Dashboard() {
         />
       </div>
 
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <StatCard label={t.reports.slaCompliance} value={`${fmtNumber(slaCompliancePct(tickets))}%`} hint={t.reports.slaHint} icon={CheckCircle2} />
+        <StatCard label={t.reports.avgResolution} value={t.reports.hours(fmtNumber(avgResolutionHours(tickets), 1))} hint={t.reports.avgResolutionHint} icon={Clock} />
+      </div>
+
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel title={t.dashboard.statusDistribution}>
           <StatusDonut tickets={tickets} />
@@ -179,12 +185,12 @@ function Dashboard() {
                 recent.map((tk) => (
                   <TableRow key={tk.id}>
                     <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">
-                      {tk.id}
+                      <Link to="/tickets/$ticketId" params={{ ticketId: tk.id }}>{tk.id}</Link>
                     </TableCell>
                     <TableCell className="max-w-[14rem]">
                       <p className="truncate font-medium">{tk.subject}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {lookup.user(tk.requesterId)?.name}
+                        {lookup.user(tk.requesterId)?.name ?? lookup.name(tk.requesterId)}
                       </p>
                     </TableCell>
                     <TableCell className="hidden text-muted-foreground 2xl:table-cell">

@@ -19,6 +19,9 @@ import {
   loadServiceDesk,
   createTicketRecord,
   createAssetRecord,
+  loadTicketRecord,
+  updateTicketRecord,
+  type TicketDetailRecord,
   type UserActivity,
   type UserAsset,
   type UserTicket,
@@ -53,7 +56,11 @@ interface DeskStore extends DeskState {
   refresh: () => Promise<void>;
   createTicket: (input: NewTicketInput) => Promise<Ticket>;
   createAsset: (input: NewAssetInput) => Promise<Asset>;
+  loadTicket: (ticketId: string) => Promise<TicketDetail>;
+  updateTicket: (ticketId: string, expectedUpdatedAt: string, action: TicketAction) => Promise<Ticket>;
 }
+export type TicketDetail = Omit<TicketDetailRecord, "ticket" | "asset"> & { ticket: Ticket; asset: Asset | null };
+export type TicketAction = { type: "assign"; technicianId: string } | { type: "status"; status: "in_progress" | "pending" | "resolved" | "closed" };
 const DeskContext = createContext<DeskStore | null>(null);
 
 const toTicket = (t: UserTicket): Ticket => ({
@@ -227,13 +234,24 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
     },
     [refresh],
   );
+  const loadTicket = useCallback(async (ticketId: string): Promise<TicketDetail> => {
+    const detail = await loadTicketRecord({ data: { ticketId } });
+    return { ...detail, ticket: toTicket(detail.ticket), asset: detail.asset ? toAsset(detail.asset) : null };
+  }, []);
+  const updateTicket = useCallback(async (ticketId: string, expectedUpdatedAt: string, action: TicketAction) => {
+    const row = await updateTicketRecord({ data: { ticketId, expectedUpdatedAt, action } });
+    const ticket = toTicket(row);
+    setState((old) => ({ ...old, tickets: old.tickets.map((t) => t.id === ticket.id ? ticket : t) }));
+    await refresh();
+    return ticket;
+  }, [refresh]);
   const value = useMemo(() => {
     userMap.clear();
     for (const user of state.users) userMap.set(user.id, user);
     nameMap.clear();
     for (const person of state.directory) nameMap.set(person.id, person.name);
-    return { ...state, refresh, createTicket, createAsset };
-  }, [state, refresh, createTicket, createAsset]);
+    return { ...state, refresh, createTicket, createAsset, loadTicket, updateTicket };
+  }, [state, refresh, createTicket, createAsset, loadTicket, updateTicket]);
   return <DeskContext.Provider value={value}>{children}</DeskContext.Provider>;
 }
 

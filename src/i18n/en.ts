@@ -118,6 +118,15 @@ export const en = {
     filterDepartment: "Department",
     showing: (n: number, total: number) => `Showing ${n} of ${total} tickets`,
   },
+  ticketDetail: {
+    title: "Ticket details", back: "Back to tickets", description: "Description",
+    asset: "Related asset", email: "Email", updated: "Updated at", created: "Created at",
+    resolved: "Resolved at", due: "Due at", timeline: "Ticket timeline", assign: "Assign",
+    technician: "Technician", chooseTechnician: "Choose a technician", noTechnicians: "No active technicians",
+    unavailable: "Not available", notFound: "Ticket not found or access denied", retry: "Retry",
+    saveError: "Could not save the ticket. Please retry.", saved: "Ticket updated",
+    actions: { in_progress: "Start / resume", pending: "Set pending", resolved: "Resolve", closed: "Close ticket" },
+  },
   createTicket: {
     title: "Create Ticket",
     subtitle: "Describe the issue so the IT team can help quickly.",

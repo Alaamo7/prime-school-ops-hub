@@ -1,7 +1,50 @@
 import { SLA_HOURS } from "@/data/mock/reference";
 import type { Ticket, TicketPriority, TicketStatus } from "@/types/desk";
+import type { Role } from "@/types/desk";
+import { hasPermission } from "./permissions";
 
 const HOUR = 3_600_000;
+
+export const NEXT_STATUSES: Record<TicketStatus, readonly TicketStatus[]> = {
+  open: ["in_progress"],
+  in_progress: ["pending", "resolved"],
+  pending: ["in_progress", "resolved"],
+  resolved: ["closed", "in_progress"],
+  closed: ["in_progress"],
+};
+
+export function canViewTicket(role: Role, userId: string, ticket: Pick<Ticket, "requesterId" | "assigneeId">) {
+  return hasPermission(role, "view_all_tickets") || ticket.requesterId === userId ||
+    (role === "technician" && ticket.assigneeId === userId);
+}
+
+export function canAssignTicket(role: Role) {
+  return hasPermission(role, "assign_tickets");
+}
+
+export function validNextStatuses(role: Role, userId: string, ticket: Pick<Ticket, "status" | "assigneeId">): readonly TicketStatus[] {
+  if (!hasPermission(role, "resolve_tickets")) return [];
+  if (role === "technician" && (ticket.assigneeId !== userId || ticket.status === "closed")) return [];
+  return NEXT_STATUSES[ticket.status];
+}
+
+export function transitionPatch(role: Role, userId: string, ticket: Pick<Ticket, "status" | "assigneeId" | "resolvedAt">, next: TicketStatus, now: string) {
+  if (!validNextStatuses(role, userId, ticket).includes(next)) throw new Error("Invalid or forbidden ticket transition.");
+  if (ticket.status === "open" && !ticket.assigneeId) throw new Error("Assign a technician before starting this ticket.");
+  return {
+    status: next,
+    resolved_at: next === "resolved" ? now : next === "in_progress" ? null : ticket.resolvedAt,
+    updated_at: now,
+  };
+}
+
+export function ticketTimeline(ticket: Pick<Ticket, "createdAt" | "updatedAt" | "resolvedAt">) {
+  return [
+    { kind: "created" as const, at: ticket.createdAt },
+    { kind: "updated" as const, at: ticket.updatedAt },
+    ...(ticket.resolvedAt ? [{ kind: "resolved" as const, at: ticket.resolvedAt }] : []),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+}
 
 export const ACTIVE_STATUSES: TicketStatus[] = ["open", "in_progress", "pending"];
 
