@@ -91,6 +91,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      save_ticket_with_events: {
+        Args: { p_ticket_id: string | null; p_values: Json; p_expected_updated_at?: string; p_expected_status?: string; p_expected_assignee_id?: string };
+        Returns: Database["public"]["Tables"]["tickets"]["Row"];
+      };
       ticket_participant_names: {
         Args: never;
         Returns: { user_id: string; full_name: string }[];

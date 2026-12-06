@@ -129,6 +129,10 @@ export const ar: Dict = {
     saveError: "تعذر حفظ التذكرة. يرجى إعادة المحاولة.", saved: "تم تحديث التذكرة",
     actions: { in_progress: "بدء / استئناف", pending: "تعيين قيد الانتظار", resolved: "حل التذكرة", closed: "إغلاق التذكرة" },
   },
+  ticketEvents: {
+    actions: { created: "تم إنشاء التذكرة", assigned: "تم إسناد الفني", status_changed: "تم تغيير الحالة", priority_changed: "تم تغيير الأولوية" },
+    actor: "بواسطة", empty: "لا توجد أحداث مسجلة", more: "تحميل الأحداث السابقة", loadError: "تعذر تحميل الأحداث السابقة. يرجى إعادة المحاولة.", savePriority: "حفظ الأولوية",
+  },
   createTicket: {
     title: "إنشاء تذكرة",
     subtitle: "صف المشكلة ليتمكن فريق تقنية المعلومات من المساعدة بسرعة.",

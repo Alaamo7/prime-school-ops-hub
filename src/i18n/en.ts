@@ -127,6 +127,10 @@ export const en = {
     saveError: "Could not save the ticket. Please retry.", saved: "Ticket updated",
     actions: { in_progress: "Start / resume", pending: "Set pending", resolved: "Resolve", closed: "Close ticket" },
   },
+  ticketEvents: {
+    actions: { created: "Ticket created", assigned: "Technician assigned", status_changed: "Status changed", priority_changed: "Priority changed" },
+    actor: "By", empty: "No recorded events", more: "Load earlier events", loadError: "Could not load earlier events. Please retry.", savePriority: "Save priority",
+  },
   createTicket: {
     title: "Create Ticket",
     subtitle: "Describe the issue so the IT team can help quickly.",

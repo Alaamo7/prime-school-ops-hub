@@ -238,6 +238,95 @@ export type Database = {
           },
         ]
       }
+      ticket_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          from_assignee_id: string | null
+          from_priority: string | null
+          from_status: string | null
+          id: string
+          school_id: string
+          ticket_id: string
+          to_assignee_id: string | null
+          to_priority: string | null
+          to_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          from_assignee_id?: string | null
+          from_priority?: string | null
+          from_status?: string | null
+          id?: string
+          school_id: string
+          ticket_id: string
+          to_assignee_id?: string | null
+          to_priority?: string | null
+          to_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          from_assignee_id?: string | null
+          from_priority?: string | null
+          from_status?: string | null
+          id?: string
+          school_id?: string
+          ticket_id?: string
+          to_assignee_id?: string | null
+          to_priority?: string | null
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_events_school_id_actor_id_fkey"
+            columns: ["school_id", "actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "ticket_events_school_id_from_assignee_id_fkey"
+            columns: ["school_id", "from_assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "ticket_events_school_id_ticket_id_fkey"
+            columns: ["school_id", "ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "ticket_events_school_id_to_assignee_id_fkey"
+            columns: ["school_id", "to_assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "ticket_events_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ticket_history: {
         Row: {
           actor_id: string | null
@@ -420,6 +509,59 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      read_ticket_events: {
+        Args: { p_offset?: number; p_ticket_id: string }
+        Returns: {
+          action: string
+          actor_id: string
+          actor_name: string
+          created_at: string
+          from_assignee_id: string
+          from_assignee_name: string
+          from_priority: string
+          from_status: string
+          id: string
+          school_id: string
+          ticket_id: string
+          to_assignee_id: string
+          to_assignee_name: string
+          to_priority: string
+          to_status: string
+        }[]
+      }
+      save_ticket_with_events: {
+        Args: {
+          p_expected_assignee_id?: string
+          p_expected_status?: string
+          p_expected_updated_at?: string
+          p_ticket_id: string
+          p_values: Json
+        }
+        Returns: {
+          asset_id: string | null
+          assignee_id: string | null
+          category: string
+          created_at: string
+          department_id: string
+          description: string
+          due_at: string
+          id: string
+          location_id: string
+          priority: string
+          requester_id: string
+          resolved_at: string | null
+          school_id: string
+          status: string
+          subject: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       ticket_participant_names: {
         Args: Record<PropertyKey, never>

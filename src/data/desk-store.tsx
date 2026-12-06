@@ -20,6 +20,7 @@ import {
   createTicketRecord,
   createAssetRecord,
   loadTicketRecord,
+  loadTicketEvents,
   updateTicketRecord,
   type TicketDetailRecord,
   type UserActivity,
@@ -57,10 +58,11 @@ interface DeskStore extends DeskState {
   createTicket: (input: NewTicketInput) => Promise<Ticket>;
   createAsset: (input: NewAssetInput) => Promise<Asset>;
   loadTicket: (ticketId: string) => Promise<TicketDetail>;
+  loadEvents: (ticketId: string, offset: number) => Promise<import("@/lib/ticket-events").TicketEventPage>;
   updateTicket: (ticketId: string, expectedUpdatedAt: string, action: TicketAction) => Promise<Ticket>;
 }
 export type TicketDetail = Omit<TicketDetailRecord, "ticket" | "asset"> & { ticket: Ticket; asset: Asset | null };
-export type TicketAction = { type: "assign"; technicianId: string } | { type: "status"; status: "in_progress" | "pending" | "resolved" | "closed" };
+export type TicketAction = { type: "assign"; technicianId: string } | { type: "status"; status: "in_progress" | "pending" | "resolved" | "closed" } | { type: "priority"; priority: Ticket["priority"] };
 const DeskContext = createContext<DeskStore | null>(null);
 
 const toTicket = (t: UserTicket): Ticket => ({
@@ -245,13 +247,14 @@ export function DeskStoreProvider({ children }: { seedTime?: number; children: R
     await refresh();
     return ticket;
   }, [refresh]);
+  const loadEvents = useCallback((ticketId: string, offset: number) => loadTicketEvents({ data: { ticketId, offset } }), []);
   const value = useMemo(() => {
     userMap.clear();
     for (const user of state.users) userMap.set(user.id, user);
     nameMap.clear();
     for (const person of state.directory) nameMap.set(person.id, person.name);
-    return { ...state, refresh, createTicket, createAsset, loadTicket, updateTicket };
-  }, [state, refresh, createTicket, createAsset, loadTicket, updateTicket]);
+    return { ...state, refresh, createTicket, createAsset, loadTicket, updateTicket, loadEvents };
+  }, [state, refresh, createTicket, createAsset, loadTicket, updateTicket, loadEvents]);
   return <DeskContext.Provider value={value}>{children}</DeskContext.Provider>;
 }
 
