@@ -1,5 +1,11 @@
 # Roadmap
 
+## Recorded ticket audit log
+- [ ] Apply one migration with school-scoped events, idempotent creation backfill, and atomic mutation/history writes
+- [ ] Read recorded events in the bilingual ticket timeline
+- [ ] Test event mapping, rendering, permissions, rollback, and run the full suite
+- [ ] Verify a real signed-in flow (blocked: no user-managed Supabase verification session)
+
 ## Existing-schema ticket workflow
 - [x] Add guarded ticket details, assignment and status actions using existing columns
 - [x] Link ticket rows and show live dashboard/report aggregates
