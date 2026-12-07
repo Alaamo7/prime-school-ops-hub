@@ -48,4 +48,5 @@ use the editor.
 - Keep app pages under the client-only `_authenticated` layout, using the existing Supabase session check before mounting the desk store and AppShell; keep `/login` public. Why: browser sessions are unavailable during SSR and signed-out visitors must not see protected pages or their sidebar.
 - Restricted pages share a session/profile permission guard; sidebar filtering uses the same unchanged permission matrix. Why: hidden navigation must not permit direct URL access.
 - Populate ticket name lookups from store users and the school-scoped participant directory before rendering children. Why: restricted roles need display names without access to other profile fields.
-- Ticket transitions share tested rules between UI and server; updates compare the persisted version and assignment, and timelines use only existing timestamps. Why: prevent stale writes and avoid inventing audit history or schema fields.
+- Ticket transitions share tested rules between UI and server; updates compare the persisted version and assignment. Why: prevent stale writes.
+- Ticket creates/updates go through the `save_ticket_with_events` RPC so the ticket change and its `ticket_events` rows commit atomically; the detail timeline reads only `read_ticket_events`. Why: a failed history write must never leave an unrecorded change.

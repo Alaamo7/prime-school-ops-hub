@@ -5,12 +5,13 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { Panel } from "@/components/desk/Panel";
 import { PriorityBadge, StatusBadge } from "@/components/desk/badges";
+import { TicketEventTimeline } from "@/components/desk/TicketEventTimeline";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { lookup, useDesk, type TicketAction, type TicketDetail } from "@/data/desk-store";
 import { useI18n } from "@/i18n/I18nProvider";
 import { requirePermission } from "@/lib/require-permission";
-import { canAssignTicket, ticketTimeline, validNextStatuses } from "@/lib/ticket-rules";
+import { canAssignTicket, validNextStatuses } from "@/lib/ticket-rules";
 
 export const Route = createFileRoute("/_authenticated/tickets/$ticketId")({
   beforeLoad: () => requirePermission("view_own_tickets"),
@@ -31,7 +32,9 @@ function TicketDetailPage() {
 
 export function TicketDetailView({ ticketId }: { ticketId: string }) {
   const { t, l, fmtDateTime } = useI18n();
-  const { loadTicket, updateTicket } = useDesk();
+  const { loadTicket, updateTicket, loadEvents } = useDesk();
+  const [moreBusy, setMoreBusy] = useState(false);
+  const [moreError, setMoreError] = useState(false);
   const [detail, setDetail] = useState<TicketDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -73,6 +76,14 @@ export function TicketDetailView({ ticketId }: { ticketId: string }) {
     }
   };
   const back = <Button asChild variant="ghost"><Link to="/tickets"><ArrowLeft aria-hidden />{t.ticketDetail.back}</Link></Button>;
+  const loadMore = async () => {
+    if (!detail || moreBusy) return;
+    setMoreBusy(true); setMoreError(false);
+    try {
+      const page = await loadEvents(ticketId, detail.events.length);
+      setDetail((old) => old ? { ...old, events: [...old.events, ...page.events.filter((e) => !old.events.some((x) => x.id === e.id))], hasMoreEvents: page.hasMore } : old);
+    } catch { setMoreError(true); } finally { setMoreBusy(false); }
+  };
   if (loading) return <><PageHeader title={t.ticketDetail.title} actions={back} /><p role="status">{t.common.loading}</p></>;
   if (failed || !detail) return <><PageHeader title={t.ticketDetail.title} actions={back} /><p role="alert">{t.ticketDetail.notFound}</p><Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>{t.ticketDetail.retry}</Button></>;
   const { ticket, requester, assignee, asset, technicians, role, callerId } = detail;
@@ -115,7 +126,9 @@ export function TicketDetailView({ ticketId }: { ticketId: string }) {
         {saveError && <p role="alert" className="text-sm text-destructive">{t.ticketDetail.saveError}</p>}
       </div>
       <Panel title={t.ticketDetail.timeline}>
-        <ol className="space-y-5 border-s ps-4">{ticketTimeline(ticket).map((entry) => <li key={entry.kind}><p className="text-sm font-medium">{t.ticketDetail[entry.kind]}</p><p className="mt-1 text-xs text-muted-foreground">{fmtDateTime(entry.at)}</p></li>)}</ol>
+        <TicketEventTimeline events={detail.events} />
+        {detail.hasMoreEvents && <Button className="mt-4" variant="outline" disabled={moreBusy} onClick={() => void loadMore()}>{t.ticketEvents.more}</Button>}
+        {moreError && <p role="alert" className="mt-2 text-sm text-destructive">{t.ticketEvents.loadError}</p>}
       </Panel>
     </div>
   </>;

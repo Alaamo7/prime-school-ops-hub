@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Role, TicketStatus } from "@/types/desk";
-import { canAssignTicket, canViewTicket, ticketTimeline, transitionPatch, validNextStatuses } from "./ticket-rules";
+import { canAssignTicket, canViewTicket, transitionPatch, validNextStatuses } from "./ticket-rules";
 
 const now = "2026-12-05T10:00:00.000Z";
 const ticket = { status: "in_progress" as TicketStatus, assigneeId: "tech", resolvedAt: null as string | null };
@@ -29,11 +29,6 @@ describe("ticket transition rules", () => {
   });
   it("requires assignment before starting an open ticket", () => {
     expect(() => transitionPatch("admin", "admin", { ...ticket, status: "open", assigneeId: null }, "in_progress", now)).toThrow();
-  });
-  it("labels the timeline only with the persisted timestamps, newest first", () => {
-    expect(ticketTimeline({ createdAt: "2026-12-01T10:00:00Z", updatedAt: "2026-12-05T10:00:00Z", resolvedAt: "2026-12-04T10:00:00Z" })).toEqual([
-      { kind: "updated", at: "2026-12-05T10:00:00Z" }, { kind: "resolved", at: "2026-12-04T10:00:00Z" }, { kind: "created", at: "2026-12-01T10:00:00Z" },
-    ]);
   });
 });
 

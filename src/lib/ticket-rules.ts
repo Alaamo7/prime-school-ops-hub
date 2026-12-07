@@ -38,14 +38,6 @@ export function transitionPatch(role: Role, userId: string, ticket: Pick<Ticket,
   };
 }
 
-export function ticketTimeline(ticket: Pick<Ticket, "createdAt" | "updatedAt" | "resolvedAt">) {
-  return [
-    { kind: "created" as const, at: ticket.createdAt },
-    { kind: "updated" as const, at: ticket.updatedAt },
-    ...(ticket.resolvedAt ? [{ kind: "resolved" as const, at: ticket.resolvedAt }] : []),
-  ].sort((a, b) => b.at.localeCompare(a.at));
-}
-
 export const ACTIVE_STATUSES: TicketStatus[] = ["open", "in_progress", "pending"];
 
 export function computeDueAt(createdAtIso: string, priority: TicketPriority): string {
