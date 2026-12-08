@@ -122,8 +122,18 @@ function Dashboard() {
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <StatCard label={t.reports.slaCompliance} value={`${fmtNumber(slaCompliancePct(tickets))}%`} hint={t.reports.slaHint} icon={CheckCircle2} />
-        <StatCard label={t.reports.avgResolution} value={t.reports.hours(fmtNumber(avgResolutionHours(tickets), 1))} hint={t.reports.avgResolutionHint} icon={Clock} />
+        <StatCard
+          label={t.reports.slaCompliance}
+          value={`${fmtNumber(slaCompliancePct(tickets))}%`}
+          hint={t.reports.slaHint}
+          icon={CheckCircle2}
+        />
+        <StatCard
+          label={t.reports.avgResolution}
+          value={t.reports.hours(fmtNumber(avgResolutionHours(tickets), 1))}
+          hint={t.reports.avgResolutionHint}
+          icon={Clock}
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -185,7 +195,9 @@ function Dashboard() {
                 recent.map((tk) => (
                   <TableRow key={tk.id}>
                     <TableCell className="ltr-text whitespace-nowrap font-mono text-xs text-muted-foreground">
-                      <Link to="/tickets/$ticketId" params={{ ticketId: tk.id }}>{tk.id}</Link>
+                      <Link to="/tickets/$ticketId" params={{ ticketId: tk.id }}>
+                        {tk.id}
+                      </Link>
                     </TableCell>
                     <TableCell className="max-w-[14rem]">
                       <p className="truncate font-medium">{tk.subject}</p>
@@ -216,31 +228,35 @@ function Dashboard() {
         </Panel>
 
         <Panel title={t.dashboard.recentActivity}>
-          <ol className="relative space-y-4 border-s ps-5">
-            {activity.slice(0, 8).map((a) => {
-              const actor = lookup.user(a.actorId)?.name ?? "";
-              const text =
-                a.type === "status_changed"
-                  ? t.activity.status_changed(
-                      actor,
-                      a.ticketId,
-                      t.status[a.toStatus ?? "in_progress"],
-                    )
-                  : t.activity[a.type](actor, a.ticketId);
-              return (
-                <li key={a.id} className="relative">
-                  <span
-                    className="absolute -start-[1.6rem] top-1 size-2.5 rounded-full border-2 border-card bg-primary"
-                    aria-hidden
-                  />
-                  <p className="text-sm leading-snug">{text}</p>
-                  <p className="tabular mt-0.5 text-xs text-muted-foreground">
-                    {fmtDateTime(a.at)}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+          {activity.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t.dashboard.noActivity}</p>
+          ) : (
+            <ol className="relative space-y-4 border-s ps-5">
+              {activity.slice(0, 8).map((a) => {
+                const actor = lookup.user(a.actorId)?.name ?? "";
+                const text =
+                  a.type === "status_changed"
+                    ? t.activity.status_changed(
+                        actor,
+                        a.ticketId,
+                        t.status[a.toStatus ?? "in_progress"],
+                      )
+                    : t.activity[a.type](actor, a.ticketId);
+                return (
+                  <li key={a.id} className="relative">
+                    <span
+                      className="absolute -start-[1.6rem] top-1 size-2.5 rounded-full border-2 border-card bg-primary"
+                      aria-hidden
+                    />
+                    <p className="text-sm leading-snug">{text}</p>
+                    <p className="tabular mt-0.5 text-xs text-muted-foreground">
+                      {fmtDateTime(a.at)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </Panel>
       </div>
     </>
