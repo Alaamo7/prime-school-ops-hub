@@ -24,10 +24,17 @@ export const SLA_HOURS: Record<TicketPriority, { response: number; resolution: n
 export const DEPARTMENTS: Department[] = [
   { id: "dev-it", name: { en: "IT", ar: "تقنية المعلومات" } },
   { id: "dev-science", name: { en: "Science", ar: "العلوم" } },
+  { id: "dev-arabic", name: { en: "Arabic", ar: "اللغة العربية" } },
+  { id: "dev-math", name: { en: "Mathematics", ar: "الرياضيات" } },
+  { id: "dev-admin", name: { en: "Administration", ar: "الإدارة" } },
+  { id: "dev-library", name: { en: "Library", ar: "المكتبة" } },
 ];
 
 export const LOCATIONS: Location[] = [
   { id: "dev-lab", name: { en: "Development Lab", ar: "معمل التطوير" } },
+  { id: "dev-library-loc", name: { en: "Library", ar: "المكتبة" } },
+  { id: "dev-admin-bldg", name: { en: "Administration Building", ar: "مبنى الإدارة" } },
+  { id: "dev-classrooms", name: { en: "Classrooms Wing", ar: "مبنى الفصول" } },
 ];
 
 export const TICKET_CATEGORIES: TicketCategory[] = [
