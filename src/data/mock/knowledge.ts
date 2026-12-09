@@ -99,7 +99,7 @@ export const KB_ARTICLES: KbArticle[] = [
   },
   {
     id: "kb05",
-    categoryId: "email",
+    categoryId: "accounts",
     title: { en: "Outlook keeps asking for a password", ar: "أوتلوك يطلب كلمة المرور باستمرار" },
     summary: {
       en: "Clear saved credentials and re-add your account.",
