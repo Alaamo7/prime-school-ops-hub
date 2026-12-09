@@ -18,6 +18,24 @@ export const STATUS_RANK: Record<TicketStatus, number> = {
   closed: 4,
 };
 
+/**
+ * Folds text for search: lower-cases it, drops Arabic diacritics and tatweel, and
+ * unifies alef, ya and ta-marbuta variants, so «احمد» finds «أحمد» and «طابعه»
+ * finds «طابعة». Latin text is only lower-cased.
+ */
+export function normalizeSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export interface TicketFilters {
   query: string;
   /** A ticket status, the pseudo status "overdue", or ALL_VALUE. */
@@ -34,7 +52,7 @@ export function filterTickets(
   requesterName: (id: string) => string,
   now: number = Date.now(),
 ): Ticket[] {
-  const q = f.query.trim().toLowerCase();
+  const q = normalizeSearch(f.query);
   return tickets.filter((tk) => {
     if (
       f.status === "overdue"
@@ -47,7 +65,7 @@ export function filterTickets(
     if (f.department !== ALL_VALUE && tk.departmentId !== f.department) return false;
     if (!q) return true;
     return [tk.id, tk.subject, requesterName(tk.requesterId)].some((v) =>
-      v.toLowerCase().includes(q),
+      normalizeSearch(v).includes(q),
     );
   });
 }
@@ -74,14 +92,14 @@ export interface AssetFilters {
 }
 
 export function filterAssets(assets: Asset[], f: AssetFilters): Asset[] {
-  const q = f.query.trim().toLowerCase();
+  const q = normalizeSearch(f.query);
   return assets.filter((a) => {
     if (f.category !== ALL_VALUE && a.categoryId !== f.category) return false;
     if (f.status !== ALL_VALUE && a.status !== f.status) return false;
     if (f.department !== ALL_VALUE && a.departmentId !== f.department) return false;
     if (!q) return true;
     return [a.tag, a.name, a.serialNumber, a.brand, a.model].some((v) =>
-      v.toLowerCase().includes(q),
+      normalizeSearch(v).includes(q),
     );
   });
 }
