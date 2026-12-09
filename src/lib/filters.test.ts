@@ -8,6 +8,7 @@ import {
   compareValues,
   filterAssets,
   filterTickets,
+  normalizeSearch,
   PRIORITY_RANK,
   STATUS_RANK,
   type TicketFilters,
@@ -120,5 +121,23 @@ describe("asset filters", () => {
     );
     expect(filterAssets(ASSETS, { ...none2, query: a.brand.toUpperCase() })).toContainEqual(a);
     expect(filterAssets(ASSETS, { ...none2, query: "no-such-asset-xyz" })).toEqual([]);
+  });
+});
+
+describe("search folding", () => {
+  it("folds Arabic letter variants so common spellings still match", () => {
+    expect(normalizeSearch("أحمد")).toBe(normalizeSearch("احمد"));
+    expect(normalizeSearch("إدارة")).toBe(normalizeSearch("اداره"));
+    expect(normalizeSearch("مُستشفى")).toBe(normalizeSearch("مستشفي"));
+  });
+
+  it("finds an Arabic ticket subject typed with a ta-marbuta as ha", () => {
+    const hit = filterTickets(tickets, { ...none, query: "طابعه معمل التطوير" }, name, seed);
+    expect(hit.map((t) => t.subject)).toContain("طابعة معمل التطوير لا تستجيب");
+  });
+
+  it("still matches Latin text case-insensitively", () => {
+    const hit = filterTickets(tickets, { ...none, query: "WI-FI" }, name, seed);
+    expect(hit.length).toBeGreaterThan(0);
   });
 });
