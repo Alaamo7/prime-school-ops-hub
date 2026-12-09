@@ -180,8 +180,9 @@ export const createTicketRecord = createServerFn({ method: "POST" })
     const { supabase, user, profile } = await authorize(data.accessToken, "create_tickets");
     const input = data.input as Omit<NewTicketInput, "requesterId">;
     const now = new Date().toISOString();
-    const { data: row, error } = await supabase
-      .rpc("save_ticket_with_events", { p_ticket_id: null, p_values: {
+    const { data: row, error } = await supabase.rpc("save_ticket_with_events", {
+      p_ticket_id: null,
+      p_values: {
         school_id: profile.school_id,
         subject: input.subject,
         description: input.description,
@@ -195,7 +196,8 @@ export const createTicketRecord = createServerFn({ method: "POST" })
         asset_id: input.assetId,
         resolved_at: null,
         due_at: computeDueAt(now, input.priority),
-      } });
+      },
+    });
     if (error) throw error;
     if (!row) throw new Error("Could not save the ticket and its history.");
     return row;
@@ -270,17 +272,38 @@ async function ticketAccess(supabase: SupabaseClient<Database>, userId: string, 
   const profile = profileResult.data;
   const role = roleResult.data?.role;
   const ticket = ticketResult.data;
-  if (profileResult.error || roleResult.error || ticketResult.error || !profile?.active || !role || !ticket ||
-      profile.school_id !== ticket.school_id || !canViewTicket(role, userId, {
-        requesterId: ticket.requester_id, assigneeId: ticket.assignee_id,
-      })) throw new Error("Ticket not found or access denied.");
+  if (
+    profileResult.error ||
+    roleResult.error ||
+    ticketResult.error ||
+    !profile?.active ||
+    !role ||
+    !ticket ||
+    profile.school_id !== ticket.school_id ||
+    !canViewTicket(role, userId, {
+      requesterId: ticket.requester_id,
+      assigneeId: ticket.assignee_id,
+    })
+  )
+    throw new Error("Ticket not found or access denied.");
   return { ticket: ticket as UserTicket, role, schoolId: profile.school_id };
 }
 
-async function readEvents(supabase: SupabaseClient<Database>, ticketId: string, offset: number): Promise<TicketEventPage> {
-  const { data, error } = await supabase.rpc("read_ticket_events", { p_ticket_id: ticketId, p_offset: offset });
+async function readEvents(
+  supabase: SupabaseClient<Database>,
+  ticketId: string,
+  offset: number,
+): Promise<TicketEventPage> {
+  const { data, error } = await supabase.rpc("read_ticket_events", {
+    p_ticket_id: ticketId,
+    p_offset: offset,
+  });
   if (error) throw new Error("Could not load ticket history.");
-  return { events: (data ?? []).slice(0, EVENT_PAGE_SIZE) as TicketEvent[], hasMore: (data?.length ?? 0) > EVENT_PAGE_SIZE, nextOffset: offset + Math.min(data?.length ?? 0, EVENT_PAGE_SIZE) };
+  return {
+    events: (data ?? []).slice(0, EVENT_PAGE_SIZE) as TicketEvent[],
+    hasMore: (data?.length ?? 0) > EVENT_PAGE_SIZE,
+    nextOffset: offset + Math.min(data?.length ?? 0, EVENT_PAGE_SIZE),
+  };
 }
 
 export const loadTicketRecord = createServerFn({ method: "GET" })
@@ -291,12 +314,24 @@ export const loadTicketRecord = createServerFn({ method: "GET" })
     const { ticket, role, schoolId } = await ticketAccess(supabase, userId, data.ticketId);
     const ids = [ticket.requester_id, ...(ticket.assignee_id ? [ticket.assignee_id] : [])];
     const [peopleResult, namesResult, assetResult, history] = await Promise.all([
-      supabase.from("profiles").select("id,full_name,email").eq("school_id", schoolId).in("id", ids),
+      supabase
+        .from("profiles")
+        .select("id,full_name,email")
+        .eq("school_id", schoolId)
+        .in("id", ids),
       supabase.rpc("ticket_participant_names"),
-      ticket.asset_id ? supabase.from("assets").select("*").eq("id", ticket.asset_id).eq("school_id", schoolId).single() : Promise.resolve({ data: null, error: null }),
+      ticket.asset_id
+        ? supabase
+            .from("assets")
+            .select("*")
+            .eq("id", ticket.asset_id)
+            .eq("school_id", schoolId)
+            .single()
+        : Promise.resolve({ data: null, error: null }),
       readEvents(supabase, ticket.id, 0),
     ]);
-    if (peopleResult.error || namesResult.error || assetResult.error) throw new Error("Could not load ticket references.");
+    if (peopleResult.error || namesResult.error || assetResult.error)
+      throw new Error("Could not load ticket references.");
     // The existing profile policies hide other people's emails from restricted roles.
     // Keep that boundary: use the name-only RPC without inventing an email or bypassing RLS.
     const person = (id: string | null): TicketPerson | null => {
@@ -308,7 +343,12 @@ export const loadTicketRecord = createServerFn({ method: "GET" })
     const technicians: TicketPerson[] = [];
     if (canAssignTicket(role)) {
       const [profiles, roles] = await Promise.all([
-        supabase.from("profiles").select("id,full_name,email").eq("school_id", schoolId).eq("active", true).order("full_name"),
+        supabase
+          .from("profiles")
+          .select("id,full_name,email")
+          .eq("school_id", schoolId)
+          .eq("active", true)
+          .order("full_name"),
         supabase.from("user_roles").select("user_id,role").eq("role", "technician"),
       ]);
       if (profiles.error || roles.error) throw new Error("Could not load technicians.");
@@ -317,15 +357,28 @@ export const loadTicketRecord = createServerFn({ method: "GET" })
         let technician = technicianIds.has(profile.id);
         // IT Managers cannot SELECT other role rows; the existing school-scoped helper can check them.
         if (!technician && role === "it_manager") {
-          const result = await supabase.rpc("has_role", { _user_id: profile.id, _role: "technician" });
+          const result = await supabase.rpc("has_role", {
+            _user_id: profile.id,
+            _role: "technician",
+          });
           if (result.error) throw new Error("Could not verify technician role.");
           technician = result.data;
         }
-        if (technician) technicians.push({ id: profile.id, name: profile.full_name, email: profile.email });
+        if (technician)
+          technicians.push({ id: profile.id, name: profile.full_name, email: profile.email });
       }
     }
-    return { events: history.events, hasMoreEvents: history.hasMore, ticket, requester: person(ticket.requester_id), assignee: person(ticket.assignee_id),
-      asset: assetResult.data as UserAsset | null, technicians, callerId: userId, role };
+    return {
+      events: history.events,
+      hasMoreEvents: history.hasMore,
+      ticket,
+      requester: person(ticket.requester_id),
+      assignee: person(ticket.assignee_id),
+      asset: assetResult.data as UserAsset | null,
+      technicians,
+      callerId: userId,
+      role,
+    };
   });
 
 export const loadTicketEvents = createServerFn({ method: "GET" })
@@ -338,40 +391,83 @@ export const loadTicketEvents = createServerFn({ method: "GET" })
 
 export const updateTicketRecord = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator(z.object({
-    ticketId: z.string().min(1), expectedUpdatedAt: z.string().datetime({ offset: true }),
-    action: z.discriminatedUnion("type", [
-      z.object({ type: z.literal("assign"), technicianId: z.string().uuid() }),
-      z.object({ type: z.literal("status"), status: z.enum(["in_progress", "pending", "resolved", "closed"]) }),
-      z.object({ type: z.literal("priority"), priority: z.enum(["low", "medium", "high", "critical"]) }),
-    ]),
-  }))
+  .validator(
+    z.object({
+      ticketId: z.string().min(1),
+      expectedUpdatedAt: z.string().datetime({ offset: true }),
+      action: z.discriminatedUnion("type", [
+        z.object({ type: z.literal("assign"), technicianId: z.string().uuid() }),
+        z.object({
+          type: z.literal("status"),
+          status: z.enum(["in_progress", "pending", "resolved", "closed"]),
+        }),
+        z.object({
+          type: z.literal("priority"),
+          priority: z.enum(["low", "medium", "high", "critical"]),
+        }),
+      ]),
+    }),
+  )
   .handler(async ({ data, context }): Promise<UserTicket> => {
     const { supabase, userId } = context;
     const { ticket, role, schoolId } = await ticketAccess(supabase, userId, data.ticketId);
     const now = new Date().toISOString();
-    let patch: { status: UserTicket["status"]; assignee_id?: string; priority?: UserTicket["priority"]; resolved_at?: string | null; updated_at: string };
+    let patch: {
+      status: UserTicket["status"];
+      assignee_id?: string;
+      priority?: UserTicket["priority"];
+      resolved_at?: string | null;
+      updated_at: string;
+    };
     if (data.action.type === "assign") {
       if (!canAssignTicket(role)) throw new Error("You cannot assign tickets.");
       const [profile, technicianRole] = await Promise.all([
-        supabase.from("profiles").select("id").eq("id", data.action.technicianId).eq("school_id", schoolId).eq("active", true).single(),
+        supabase
+          .from("profiles")
+          .select("id")
+          .eq("id", data.action.technicianId)
+          .eq("school_id", schoolId)
+          .eq("active", true)
+          .single(),
         supabase.rpc("has_role", { _user_id: data.action.technicianId, _role: "technician" }),
       ]);
-      if (profile.error || !profile.data || technicianRole.error || !technicianRole.data) throw new Error("Choose an active technician in this school.");
-      patch = { assignee_id: data.action.technicianId, status: ticket.status === "open" ? "in_progress" : ticket.status, updated_at: now };
+      if (profile.error || !profile.data || technicianRole.error || !technicianRole.data)
+        throw new Error("Choose an active technician in this school.");
+      patch = {
+        assignee_id: data.action.technicianId,
+        status: ticket.status === "open" ? "in_progress" : ticket.status,
+        updated_at: now,
+      };
     } else if (data.action.type === "priority") {
-      if (!hasPermission(role, "resolve_tickets") || (role === "technician" && (ticket.assignee_id !== userId || ticket.status === "closed"))) throw new Error("You cannot change this ticket's priority.");
+      if (
+        !hasPermission(role, "resolve_tickets") ||
+        (role === "technician" && (ticket.assignee_id !== userId || ticket.status === "closed"))
+      )
+        throw new Error("You cannot change this ticket's priority.");
       patch = { status: ticket.status, priority: data.action.priority, updated_at: now };
     } else {
-      patch = transitionPatch(role, userId, { status: ticket.status, assigneeId: ticket.assignee_id, resolvedAt: ticket.resolved_at }, data.action.status, now);
+      patch = transitionPatch(
+        role,
+        userId,
+        { status: ticket.status, assigneeId: ticket.assignee_id, resolvedAt: ticket.resolved_at },
+        data.action.status,
+        now,
+      );
     }
     // Compare both version and assignment: a stale tab must not overwrite a reassignment/status change.
     const result = await supabase.rpc("save_ticket_with_events", {
-      p_ticket_id: ticket.id, p_values: patch, p_expected_updated_at: data.expectedUpdatedAt,
+      p_ticket_id: ticket.id,
+      p_values: patch,
+      p_expected_updated_at: data.expectedUpdatedAt,
       p_expected_status: ticket.status,
       ...(ticket.assignee_id ? { p_expected_assignee_id: ticket.assignee_id } : {}),
     });
-    if (result.error) throw new Error(result.error.message.includes("Ticket changed") ? "Ticket changed. Reload it before trying again." : "Could not save the ticket and its history.");
+    if (result.error)
+      throw new Error(
+        result.error.message.includes("Ticket changed")
+          ? "Ticket changed. Reload it before trying again."
+          : "Could not save the ticket and its history.",
+      );
     if (!result.data) throw new Error("Ticket changed. Reload it before trying again.");
     return result.data as UserTicket;
   });
