@@ -82,3 +82,21 @@ The four official roles are **Admin**, **IT Manager**, **Technician** and **Staf
 ## Project rules
 
 See `AGENTS.md`. All UI text goes in both language files, use logical Tailwind classes for RTL, format dates through the i18n helpers, and read data only through `useDesk()`. More detail: [INSTALLATION_GUIDE.md](./INSTALLATION_GUIDE.md) and [CHANGELOG.md](./CHANGELOG.md).
+
+
+## Live demo
+
+[prime-school-ops-hub.lovable.app](https://prime-school-ops-hub.lovable.app), running on synthetic demo data only.
+
+## Screenshots / صور من التطبيق
+**Dashboard.** Ticket counts, SLA compliance and average resolution time, computed from the ticket rows.
+
+![Dashboard](docs/screenshots/1-dashboard.png)
+
+**Tickets.** Search and filters by status, priority, department and location; overdue tickets are flagged in the row.
+
+![Tickets list](docs/screenshots/2-tickets-list.png)
+
+**Ticket detail.** The timeline records who created the ticket, who it was assigned to, and every status change with its timestamp.
+
+![Ticket detail and timeline](docs/screenshots/3-ticket-timeline.png)
